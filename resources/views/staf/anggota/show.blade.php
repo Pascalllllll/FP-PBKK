@@ -13,7 +13,7 @@
 @endphp
 
 <x-layout.staf :judul="$anggota->nama.' | Anggota'" aktif="anggota">
-    <x-kepala-halaman :judul="$anggota->nama" :sub="'Nomor anggota '.$anggota->nomor" :kembali="route('staf.anggota.index')" label-kembali="Semua anggota">
+    <x-kepala-halaman :judul="$anggota->nama" :sub="'NRP '.$anggota->nomor" :kembali="route('staf.anggota.index')" label-kembali="Semua anggota">
         <x-slot:lencana>
             <x-status-anggota :status="$anggota->status" />
         </x-slot:lencana>
@@ -140,7 +140,7 @@
         <aside class="min-w-0">
             <x-panel judul="Data anggota">
                 <dl class="divide-y divide-garis-lembut px-5 py-2">
-                    <x-data-baris label="Nomor"><span class="tabular-nums">{{ $anggota->nomor }}</span></x-data-baris>
+                    <x-data-baris label="NRP"><span class="tabular-nums">{{ $anggota->nomor }}</span></x-data-baris>
                     <x-data-baris label="Email">
                         @if ($anggota->email)
                             {{ Str::before($anggota->email, '@') }}@<wbr>{{ Str::after($anggota->email, '@') }}
@@ -170,7 +170,7 @@
     </div>
 
     @unless ($diarsipkan)
-        <x-dialog id="ubah-anggota" judul="Ubah data anggota" :deskripsi="'Nomor '.$anggota->nomor.' tidak bisa diubah.'" :buka="$galatUbah->any()">
+        <x-dialog id="ubah-anggota" judul="Ubah data anggota" :deskripsi="'NRP '.$anggota->nomor.' tidak bisa diubah.'" :buka="$galatUbah->any()">
             <form method="POST" action="{{ route('staf.anggota.ubah', $anggota->nomor) }}" data-periksa novalidate class="space-y-5">
                 @csrf
                 @method('PUT')

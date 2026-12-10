@@ -37,17 +37,17 @@
                 @else
                     <form method="GET" action="{{ route('staf.peminjaman') }}" class="flex flex-col gap-3 sm:flex-row sm:items-start">
                         <div class="min-w-0 flex-1">
-                            <label for="anggota" class="sr-only">Nomor anggota atau nama</label>
-                            <x-masukan id="anggota" name="anggota" :value="$kueriAnggota" ikon="pindai" :terhubung="false" placeholder="Nomor anggota atau nama" autocomplete="off" spellcheck="false" enterkeyhint="search" maxlength="60" required autofocus data-pilih-isi aria-describedby="anggota-petunjuk" class="h-11" />
-                            <p id="anggota-petunjuk" class="mt-1.5 text-xs text-sekunder">Pindai kartu atau ketik nomor anggota. Nama boleh sebagian.</p>
+                            <label for="anggota" class="sr-only">NRP atau nama</label>
+                            <x-masukan id="anggota" name="anggota" :value="$kueriAnggota" ikon="pindai" :terhubung="false" placeholder="NRP atau nama" autocomplete="off" spellcheck="false" enterkeyhint="search" maxlength="60" required autofocus data-pilih-isi aria-describedby="anggota-petunjuk" class="h-11" />
+                            <p id="anggota-petunjuk" class="mt-1.5 text-xs text-sekunder">Pindai kartu atau ketik NRP. Nama boleh sebagian.</p>
                         </div>
                         <x-tombol type="submit" class="h-11">Cari anggota</x-tombol>
                     </form>
 
                     @if ($kueriAnggota !== '' && $calonAnggota->isEmpty())
                         <div class="mt-5 border-t border-garis-lembut pt-4 text-sm">
-                            <p class="text-utama">Tidak ada anggota dengan nomor atau nama “{{ $kueriAnggota }}”.</p>
-                            <p class="mt-1 text-sekunder">Periksa nomornya, atau <a href="{{ route('staf.anggota.index') }}" class="tautan rounded-[2px]">daftarkan anggota baru</a> bila belum terdaftar.</p>
+                            <p class="text-utama">Tidak ada anggota dengan NRP atau nama “{{ $kueriAnggota }}”.</p>
+                            <p class="mt-1 text-sekunder">Periksa NRP-nya, atau <a href="{{ route('staf.anggota.index') }}" class="tautan rounded-[2px]">daftarkan anggota baru</a> bila belum terdaftar.</p>
                         </div>
                     @elseif ($calonAnggota->count() > 1)
                         <div class="mt-5 border-t border-garis-lembut pt-4">

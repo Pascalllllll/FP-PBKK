@@ -266,7 +266,7 @@ Route::prefix('staf')->name('staf.')->middleware('sesi.demo')->group(function ()
         $terbaru = 'Data di bawah sudah memakai status terbaru.';
 
         if (! $anggota) {
-            return redirect()->route('staf.peminjaman')->with('gagal', ['judul' => "Nomor anggota {$data['anggota']} tidak ditemukan.", 'rinci' => 'Periksa nomornya lalu cari ulang.']);
+            return redirect()->route('staf.peminjaman')->with('gagal', ['judul' => "NRP {$data['anggota']} tidak ditemukan.", 'rinci' => 'Periksa NRP-nya lalu cari ulang.']);
         }
 
         if (DataContoh::hambatanPinjam($anggota)) {
@@ -537,9 +537,9 @@ Route::prefix('staf')->name('staf.')->middleware('sesi.demo')->group(function ()
 
     Route::post('anggota', function (Request $request) use ($aturanAnggota) {
         $data = $request->validateWithBag('tambahAnggota', [
-            'nomor' => ['required', 'string', 'max:20', 'regex:/^[A-Za-z0-9.-]+$/', function (string $atribut, mixed $nilai, Closure $gagal) {
+            'nomor' => ['required', 'digits:10', function (string $atribut, mixed $nilai, Closure $gagal) {
                 if ($ada = DataContoh::cariAnggota((string) $nilai)) {
-                    $gagal("Nomor {$ada->nomor} sudah dipakai {$ada->nama}.");
+                    $gagal("NRP {$ada->nomor} sudah dipakai {$ada->nama}.");
                 }
             }],
             ...$aturanAnggota(),
@@ -547,7 +547,7 @@ Route::prefix('staf')->name('staf.')->middleware('sesi.demo')->group(function ()
         ]);
 
         return redirect()->route('staf.anggota.index')->with('berhasil', [
-            'judul' => "{$data['nama']} terdaftar dengan nomor ".trim($data['nomor']).'.',
+            'judul' => "{$data['nama']} terdaftar dengan NRP ".trim($data['nomor']).'.',
             'rinci' => 'Berlaku sampai '.DataContoh::tanggal($data['berlaku_sampai'])->translatedFormat('j F Y').'.',
         ]);
     })->name('anggota.simpan');
@@ -635,7 +635,7 @@ Route::prefix('staf')->name('staf.')->middleware('sesi.demo')->group(function ()
         if ($jenis === 'terlambat') {
             return $csv(
                 'pinjaman-terlambat-'.DataContoh::hariIni()->format('Y-m-d-Hi').'.csv',
-                ['Nomor anggota', 'Nama anggota', 'Judul', 'Kode eksemplar', 'Jatuh tempo', 'Hari terlambat'],
+                ['NRP', 'Nama anggota', 'Judul', 'Kode eksemplar', 'Jatuh tempo', 'Hari terlambat'],
                 DataContoh::pinjamanTerlambat()->map(fn (Fluent $p) => [$p->nomor_anggota, $p->nama_anggota, $p->judul, $p->kode, $p->jatuh_tempo->toDateString(), $p->terlambat]),
             );
         }

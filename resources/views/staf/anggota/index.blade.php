@@ -25,8 +25,8 @@
 
     <form id="saring-anggota" method="GET" action="{{ route('staf.anggota.index') }}" role="search" data-saring class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_15rem]">
         <div>
-            <label for="q" class="sr-only">Cari nomor atau nama anggota</label>
-            <x-masukan id="q" name="q" type="search" :value="$q" ikon="cari" pintasan="/" :terhubung="false" placeholder="Nomor atau nama anggota" autocomplete="off" enterkeyhint="search" data-pintasan-cari />
+            <label for="q" class="sr-only">Cari NRP atau nama anggota</label>
+            <x-masukan id="q" name="q" type="search" :value="$q" ikon="cari" pintasan="/" :terhubung="false" placeholder="NRP atau nama anggota" autocomplete="off" enterkeyhint="search" data-pintasan-cari />
         </div>
         <div>
             <label for="status" class="sr-only">Status anggota</label>
@@ -59,7 +59,7 @@
             <div class="rounded-panel border border-garis bg-permukaan">
                 <x-kosong :judul="$adaSaringan ? 'Tidak ada anggota yang cocok' : 'Belum ada anggota'">
                     @if ($q !== '')
-                        Tidak ada nomor atau nama yang memuat “{{ $q }}”{{ $status !== '' ? ' dengan status ini' : '' }}.
+                        Tidak ada NRP atau nama yang memuat “{{ $q }}”{{ $status !== '' ? ' dengan status ini' : '' }}.
                     @elseif ($adaSaringan)
                         Tidak ada anggota dengan status ini.
                     @else
@@ -125,12 +125,12 @@
 
     <p data-saring-status="saring-anggota" role="status" aria-live="polite" class="sr-only"></p>
 
-    <x-dialog id="tambah-anggota" judul="Daftarkan anggota" deskripsi="Nomor anggota dipakai untuk mencari dan memindai kartu di meja sirkulasi." :buka="$galatTambah->any()">
+    <x-dialog id="tambah-anggota" judul="Daftarkan anggota" deskripsi="NRP dipakai untuk mencari dan memindai kartu di meja sirkulasi." :buka="$galatTambah->any()">
         <form method="POST" action="{{ route('staf.anggota.simpan') }}" data-periksa novalidate class="space-y-5">
             @csrf
             <div class="grid gap-5 sm:grid-cols-[10rem_minmax(0,1fr)]">
-                <x-bidang label="Nomor anggota" untuk="ta-nomor" :galat="$galatTambah->first('nomor')">
-                    <x-masukan id="ta-nomor" name="nomor" :value="old('nomor')" :galat="$galatTambah->first('nomor')" maxlength="20" autocomplete="off" spellcheck="false" required pattern="[A-Za-z0-9.\-]+" data-pesan-pola="Pakai huruf, angka, titik, atau tanda hubung." />
+                <x-bidang label="NRP" untuk="ta-nomor" :galat="$galatTambah->first('nomor')">
+                    <x-masukan id="ta-nomor" name="nomor" :value="old('nomor')" :galat="$galatTambah->first('nomor')" maxlength="10" inputmode="numeric" autocomplete="off" spellcheck="false" required pattern="[0-9]{10}" data-pesan-pola="NRP terdiri dari 10 digit angka." />
                 </x-bidang>
                 <x-bidang label="Nama lengkap" untuk="ta-nama" :galat="$galatTambah->first('nama')">
                     <x-masukan id="ta-nama" name="nama" :value="old('nama')" :galat="$galatTambah->first('nama')" maxlength="120" autocomplete="off" required />

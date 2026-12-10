@@ -77,7 +77,7 @@ return [
     'attributes' => [
         'nama_pengguna' => 'nama pengguna',
         'kata_sandi' => 'kata sandi',
-        'anggota' => 'nomor anggota',
+        'anggota' => 'NRP',
         'eksemplar' => 'kode eksemplar',
         'kondisi' => 'kondisi',
         'catatan' => 'catatan',
@@ -93,7 +93,7 @@ return [
         'lokasi' => 'lokasi rak',
         'status' => 'status',
         'alasan' => 'alasan',
-        'nomor' => 'nomor anggota',
+        'nomor' => 'NRP',
         'nama' => 'nama',
         'email' => 'email',
         'telepon' => 'nomor telepon',
