@@ -28,7 +28,7 @@ class KatalogController extends PerpustakaanController
             $hasil->whereHas('kategori', fn ($query) => $query->whereIn('nama', $kategori));
         }
         $hasil->orderBy($urut === 'terbaru' ? 'tahun' : 'judul', $urut === 'terbaru' ? 'desc' : 'asc')->orderBy('id');
-        $pagina = $hasil->paginate(20, ['*'], 'halaman')->withQueryString()->through(fn ($title) => DataPerpustakaan::judulDto($title));
+        $pagina = $hasil->paginate(20, ['*'], 'halaman')->withQueryString()->through(fn ($title) => DataPerpustakaan::judulPublikDto($title));
 
         return view('katalog.index', [
             'hasil' => $pagina, 'q' => $q, 'kategoriDipilih' => $kategori->all(), 'hanyaTersedia' => $tersedia, 'urut' => $urut,
@@ -43,8 +43,8 @@ class KatalogController extends PerpustakaanController
         $related = DataPerpustakaan::katalogQuery()->where('penulis', $title->penulis)->whereKeyNot($title->id)->orderBy('id')->limit(4)->get();
 
         return view('katalog.show', [
-            'judul' => DataPerpustakaan::judulDto($title),
-            'lainnya' => $related->map(fn ($item) => DataPerpustakaan::judulDto($item)),
+            'judul' => DataPerpustakaan::judulPublikDto($title),
+            'lainnya' => $related->map(fn ($item) => DataPerpustakaan::judulPublikDto($item)),
         ]);
     }
 }

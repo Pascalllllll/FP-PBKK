@@ -69,7 +69,7 @@ class PengaturanController extends PerpustakaanController
 
         return redirect()->route('staf.pengaturan.staf')->with('berhasil', [
             'judul' => "Akun {$data['nama_pengguna']} dibuat.",
-            'rinci' => 'Sampaikan kata sandi sementara secara langsung, lalu minta pemilik akun menggantinya.',
+            'rinci' => 'Sampaikan kata sandi secara langsung. Admin dapat meresetnya melalui daftar akun.',
         ]);
     }
 

@@ -10,4 +10,9 @@ abstract class FormulirStafRequest extends FormRequest
     {
         return $this->user()?->aktif ?? false;
     }
+
+    protected function passedValidation(): void
+    {
+        request()->attributes->set('validation_error_bag', $this->errorBag);
+    }
 }

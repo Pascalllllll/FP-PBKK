@@ -31,11 +31,13 @@ class CatalogDashboardReportTest extends TestCase
     public function test_catalog_normalizes_search_combines_filters_and_hides_private_data(): void
     {
         $title = Judul::where('slug', 'bumi-manusia')->firstOrFail();
+        $title->eksemplar()->first()->update(['catatan_kondisi' => 'Catatan internal rahasia']);
         $this->get('/?q=BUMI+MANUSIA')->assertOk()->assertViewHas('hasil', fn ($page) => $page->total() === 1);
         $isbn = preg_replace('/[\s-]/', '', $title->isbn);
         $this->get('/?q='.$isbn)->assertOk()->assertViewHas('hasil', fn ($page) => $page->total() === 1);
         $this->get('/?q=Bumi&kategori[]=Filsafat&tersedia=1')->assertOk()->assertViewHas('hasil', fn ($page) => $page->total() === 0);
-        $this->get('/judul/'.$title->slug)->assertOk()->assertDontSee('dimas.prasetyo@contoh.id')->assertDontSee('5025240017');
+        $this->get('/judul/'.$title->slug)->assertOk()->assertDontSee('dimas.prasetyo@contoh.id')->assertDontSee('5025240017')
+            ->assertDontSee('Catatan internal rahasia')->assertViewHas('judul', fn ($dto) => ! array_key_exists('eksemplar', $dto->toArray()));
         $this->get('/judul/atlas-nasional-indonesia')->assertNotFound();
         $this->get('/judul/orang-orang-biasa')->assertNotFound();
     }

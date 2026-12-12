@@ -4,10 +4,14 @@ use App\Models\Anggota;
 use App\Models\Eksemplar;
 use App\Models\Judul;
 use App\Models\Kategori;
+use App\Models\Role;
 use App\Models\User;
+use App\Services\MutasiPerpustakaan;
 use App\Services\SirkulasiService;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 require dirname(__DIR__, 2).'/vendor/autoload.php';
 
@@ -29,11 +33,14 @@ if ($argv[1] === 'prepare') {
             ]);
         }
     }
+    if (($argv[2] ?? '') === 'admin') {
+        User::where('nama_pengguna', 'rina.wulandari')->update(['role_id' => Role::where('kode', 'admin')->value('id')]);
+    }
     exit(0);
 }
 
 [$script, $mode, $barrier, $username, $code, $requestId] = $argv;
-touch($barrier.'-'.$username);
+touch($barrier.'-'.($argv[6] ?? $username));
 $deadline = microtime(true) + 8;
 while (! is_file($barrier)) {
     if (microtime(true) > $deadline) {
@@ -42,7 +49,29 @@ while (! is_file($barrier)) {
     usleep(10000);
 }
 $actor = User::where('nama_pengguna', $username)->firstOrFail();
-$result = app(SirkulasiService::class)->pinjam($actor, [
-    'anggota' => 'concurrent', 'eksemplar' => $code, 'id_permintaan' => $requestId,
-]);
+try {
+    $mutations = app(MutasiPerpustakaan::class);
+    $result = match ($mode) {
+        'block' => (function () use ($mutations, $actor) {
+            $mutations->blokir($actor, 'concurrent', 'Uji bersamaan');
+
+            return ['berhasil' => true, 'status' => 200];
+        })(),
+        'archive' => (function () use ($mutations, $actor, $code) {
+            $mutations->arsip($actor, Eksemplar::where('kode', $code)->firstOrFail(), 'Uji bersamaan');
+
+            return ['berhasil' => true, 'status' => 200];
+        })(),
+        'deactivate' => (function () use ($mutations, $actor, $code) {
+            $mutations->statusStaf($actor, $code);
+
+            return ['berhasil' => true, 'status' => 200];
+        })(),
+        default => app(SirkulasiService::class)->pinjam($actor, [
+            'anggota' => 'concurrent', 'eksemplar' => $code, 'id_permintaan' => $requestId,
+        ]),
+    };
+} catch (ValidationException|HttpException $exception) {
+    $result = ['berhasil' => false, 'status' => $exception instanceof ValidationException ? 422 : $exception->getStatusCode()];
+}
 echo json_encode(['berhasil' => $result['berhasil'], 'status' => $result['status']], JSON_THROW_ON_ERROR), PHP_EOL;

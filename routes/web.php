@@ -10,10 +10,11 @@ use App\Http\Controllers\KoleksiController;
 use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PengaturanController;
 use App\Http\Controllers\SirkulasiController;
+use App\Http\Middleware\ThrottleLogin;
 use Illuminate\Support\Facades\Route;
 
 Route::get('masuk', [AuthController::class, 'form'])->name('masuk');
-Route::post('masuk', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('masuk.proses');
+Route::post('masuk', [AuthController::class, 'login'])->middleware(ThrottleLogin::class)->name('masuk.proses');
 Route::post('keluar', [AuthController::class, 'logout'])->middleware('staf')->name('keluar');
 
 Route::get('/', [KatalogController::class, 'index'])->name('katalog.index');

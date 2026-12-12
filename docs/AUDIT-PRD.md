@@ -1,5 +1,7 @@
 # Audit kesesuaian PRD Ruang Pustaka
 
+> Audit ini merekam baseline **sebelum implementasi backend** dan dipertahankan sebagai pembanding. Temuan di bawah bukan status source code terbaru. Lihat [status implementasi](STATUS-IMPLEMENTASI.md), [ERD aktual](ERD.md), dan [verifikasi PRD/UAT](VERIFIKASI.md).
+
 Tanggal pemeriksaan 12 Desember 2026. Acuan [PRD versi 1.0](../PRD-Ruang-Pustaka.md). Pemeriksaan mencakup source code, schema SQLite lokal secara read-only, test bawaan, dan request aplikasi melalui Laravel HTTP testing.
 
 ## Kesimpulan

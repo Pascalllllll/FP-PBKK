@@ -1,6 +1,6 @@
 # Rencana implementasi backend Ruang Pustaka
 
-Tanggal 12 Desember 2026. Acuan meliputi [PRD versi 1.0](../PRD-Ruang-Pustaka.md), [audit implementasi](AUDIT-PRD.md), [ERD versi 2](ERD.md), dan kebutuhan tambahan pengguna dalam percakapan. Dokumen ini adalah rencana pengerjaan. Implementasi aplikasi dan migrasi belum dijalankan melalui perubahan dokumentasi ini.
+Tanggal 12 Desember 2026. Acuan meliputi [PRD versi 1.0](../PRD-Ruang-Pustaka.md), [audit baseline](AUDIT-PRD.md), [ERD implementasi](ERD.md), dan kebutuhan tambahan pengguna dalam percakapan. Dokumen ini mempertahankan rencana dan kriteria penerimaannya. Backend, migrasi dan integrasi frontend tahap 0–6 telah diterapkan; hasil tahap 7 dan dependensi eksternal dicatat pada [status](STATUS-IMPLEMENTASI.md) serta [verifikasi](VERIFIKASI.md).
 
 ## 1. Hasil yang harus dicapai
 

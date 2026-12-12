@@ -1,6 +1,6 @@
-# ERD target backend Ruang Pustaka
+# ERD implementasi backend Ruang Pustaka
 
-Versi 2, 12 Desember 2026. Rancangan ini menggabungkan [PRD](../PRD-Ruang-Pustaka.md), temuan [audit](AUDIT-PRD.md), serta checklist tambahan pengguna mengenai role persisten, authentication JWT, authorization, dashboard per role, tampilan audit, CRUD, dan validasi. Tabel domain dan autentikasi tambahan berikut masih berupa rancangan migrasi. Tahap pengerjaannya dijelaskan dalam [rencana implementasi](RENCANA-IMPLEMENTASI.md).
+Versi 3, 12 Desember 2026. Diagram berikut menggambarkan schema SQLite yang sudah diwujudkan oleh migrasi `2026_12_12_000001` sampai `000003`, model Eloquent, dan service backend. Acuan: [PRD](../PRD-Ruang-Pustaka.md), [audit baseline](AUDIT-PRD.md), serta checklist role, JWT, authorization, dashboard, audit, CRUD dan validasi. [Bukti pengujian](VERIFIKASI.md) mencakup migrasi database baru/lama, FK, constraint, konkurensi dan pemulihan.
 
 ## Entitas dan kardinalitas
 
@@ -148,7 +148,7 @@ erDiagram
 
 `AKUN_STAF` diwujudkan dengan memperluas tabel `users` dan model `User` yang tersedia. Atribut logis `nama` dan `password_hash` dipetakan ke kolom Laravel `name` dan `password`. Kolom `email` bawaan tetap dipertahankan untuk data lama dan dibuat opsional karena identitas login staf menggunakan nama pengguna. Anggota mempunyai tabel tersendiri.
 
-| Entitas diagram | Tabel fisik target | Relasi utama |
+| Entitas diagram | Tabel fisik | Relasi utama |
 |---|---|---|
 | ROLE | `roles` | `users.role_id → roles.id` |
 | AKUN_STAF | `users` | Satu staf memiliki tepat satu role |
@@ -163,6 +163,8 @@ erDiagram
 | PERMINTAAN_SIRKULASI | `permintaan_sirkulasi` | FK aktor dan hasil pinjaman |
 
 `AUDIT.objek_tipe/objek_id` adalah referensi polimorfik yang diverifikasi aplikasi. Keduanya tidak memiliki foreign key SQL ke beberapa tabel sekaligus. `AUDIT.request_id` adalah ID korelasi request HTTP. `PERMINTAAN_SIRKULASI.id` adalah kunci idempotensi yang dipertahankan ketika upaya simpan dikirim ulang. Retry memperoleh request ID baru dan memakai kunci idempotensi awal.
+
+Tipe `json` pada diagram disimpan sebagai TEXT JSON dan di-cast oleh Eloquent; UUID disimpan sebagai VARCHAR(36). ID bigint diagram memakai INTEGER PRIMARY KEY SQLite. Tabel infrastruktur Laravel (`sessions`, `cache`, `jobs`, dan lainnya), serta kolom bawaan `users` seperti email/remember_token tidak ditampilkan untuk menjaga fokus relasi domain. Key sesi CSRF Laravel berbeda dari sesi identitas JWT.
 
 ## Role, JWT, dan pencabutan akses
 
@@ -182,7 +184,7 @@ PK, FK role/kategori/judul/anggota/eksemplar/petugas pinjam, identitas ternormal
 
 Waktu/petugas/kondisi/catatan pengembalian kosong saat pinjaman aktif. Waktu, petugas, dan kondisi wajib setelah penutupan, dengan catatan wajib untuk kondisi rusak. `sesi_jwt.dicabut_pada_utc` kosong sebelum pencabutan dan tidak boleh lebih awal dari penerbitan. Kedaluwarsa harus lebih akhir dari penerbitan. `audit.sebelum`, `audit.sesudah`, dan `audit.alasan` diisi sesuai aksi. Audit runtime memiliki aktor wajib. Audit pembuatan akun awal baru dapat ditulis setelah akun admin dibuat dalam transaksi bootstrap.
 
-## Integritas yang wajib diimplementasikan
+## Integritas yang diterapkan
 
 1. Semua FK domain memakai pembatasan penghapusan. Pengarsipan menyimpan timestamp dan alasan. Staf yang memiliki sejarah transaksi dinonaktifkan. Label pada laporan diperoleh dari relasi judul dan anggota saat ini.
 2. `nama_normal`, `nama_pengguna_normal`, `kode_normal`, dan `nomor_normal` memiliki unique constraint yang juga mencakup rekaman arsip. Normalisasi minimal berupa trim dan perbandingan tanpa kapitalisasi. Kode serta nomor disimpan sebagai teks agar nol awal bertahan. Kode eksemplar dan nomor anggota tetap setelah dibuat.
@@ -212,15 +214,15 @@ Untuk SQLite, gunakan transaksi write `BEGIN IMMEDIATE` sebelum pembacaan aturan
 
 Implementasi PHP 8.3 memakai transaksi PDO dan no-op UPDATE pada baris role sebelum pembacaan bisnis untuk memperoleh writer lock SQLite. Laravel baru menerapkan konfigurasi `transaction_mode=IMMEDIATE` melalui PDO pada PHP 8.4+. Service `Transaksi` mempertahankan commit/rollback Laravel dan menjalankan retry transaksi penuh. Uji konkurensi menggunakan dua proses terhadap file SQLite yang sama.
 
-Untuk PostgreSQL, kunci baris anggota kemudian eksemplar dengan urutan konsisten. Blokir/arsip anggota mengambil lock anggota yang sama. Check-in dan perubahan kondisi mengambil lock yang sesuai. Kebijakan dibaca sebagai satu snapshot dalam transaksi. Perubahan akun dan guard admin terakhir juga memerlukan serialisasi agar dua admin tidak menonaktifkan satu sama lain hingga tidak ada admin aktif.
+PostgreSQL adalah opsi migrasi deployment di masa depan, belum menjadi backend yang didukung/terverifikasi. Port membutuhkan penguncian anggota→eksemplar yang konsisten, koordinasi blokir/arsip/kebijakan/admin terakhir, perubahan fungsi SQL laporan/pencarian, serta pengulangan seluruh pengujian. Hasil pengujian dokumen ini berlaku untuk SQLite.
 
 Status pinjaman aktif dihitung dari `dikembalikan_pada_utc IS NULL`. Status terlambat dihitung dari tanggal WIB. Status anggota dihitung dengan prioritas arsip, blokir, kedaluwarsa, aktif. Ketersediaan judul dihitung dari eksemplar Tersedia.
 
 ## Indeks dan verifikasi
 
-Tambahkan indeks FK, indeks pinjaman menurut anggota aktif, tanggal peminjaman, tanggal pengembalian, jatuh tempo aktif, dan indeks eksemplar menurut judul/status. Tambahkan indeks `sesi_jwt(akun_staf_id, dicabut_pada_utc)` dan kedaluwarsa, serta indeks audit menurut aktor/waktu/jenis. Identitas normal dan kode role memiliki unique index. Query teks dengan pencarian substring tetap perlu dibuktikan lewat uji kinerja.
+Migrasi memasang indeks FK, pinjaman menurut anggota/status penutupan, tanggal pinjam/kembali, jatuh tempo/status penutupan, dan eksemplar menurut judul/status; `sesi_jwt(akun_staf_id, dicabut_pada_utc)` dan kedaluwarsa; audit menurut aktor/waktu/jenis/objek/request. Identitas normal dan kode role memiliki unique index. `judul.teks_pencarian` dan `anggota.nama_pencarian` menyimpan normalisasi pencarian. Substring tetap memindai teks kandidat dan diukur pada dataset 10.000 judul; indeks bukan jaminan bahwa pencarian substring memakai B-tree.
 
-Uji migrasi pada database kosong, validasi semua FK dan check constraint, uji duplikasi kode arsip, transaksi gagal di tengah jalan, dua koneksi checkout bersamaan, serta retry identik dan payload berbeda. Cocokkan hasil laporan dengan dataset acuan PRD dan uji batas hari WIB. ERD dinyatakan sebagai schema implementasi setelah migrasi nyata dan hasil inspeksi database sesuai diagram ini.
+Migrasi kosong/upgrade, FK, CHECK pengembalian, unique kode arsip, trigger identitas tetap, rollback, dua proses checkout, retry identik/payload berbeda, laporan acuan dan batas hari WIB telah diuji. Inspeksi database dan uji pemulihan memverifikasi schema aktual. Lihat [verifikasi](VERIFIKASI.md) untuk hasil dan batas pengujian.
 
 ## Keterlacakan ke kebutuhan
 

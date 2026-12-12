@@ -9,6 +9,7 @@ use App\Models\Judul;
 use App\Models\Kategori;
 use App\Models\KebijakanSirkulasi;
 use App\Models\Pinjaman;
+use App\Models\Role;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -89,8 +90,24 @@ class DataPerpustakaan
 
     public static function katalogQuery(): Builder
     {
-        return self::queryJudul()->whereNull('diarsipkan_pada_utc')
+        return Judul::with(['kategori:id,nama', 'eksemplar:id,judul_id,status,lokasi_rak'])->whereNull('diarsipkan_pada_utc')
             ->whereHas('eksemplar', fn ($q) => $q->where('status', '!=', 'diarsipkan'));
+    }
+
+    public static function judulPublikDto(Judul $title): Fluent
+    {
+        $copies = $title->eksemplar;
+
+        return new Fluent([
+            ...$title->only(['slug', 'judul', 'penulis', 'isbn', 'edisi', 'penerbit', 'tahun', 'deskripsi']),
+            'kategori' => $title->kategori->nama,
+            'jumlah_eksemplar' => $copies->where('status', '!=', 'diarsipkan')->count(),
+            'tersedia' => $copies->where('status', 'tersedia')->count(),
+            'dipinjam' => $copies->where('status', 'dipinjam')->count(),
+            'rusak' => $copies->where('status', 'rusak')->count(),
+            'hilang' => $copies->where('status', 'hilang')->count(),
+            'rak_tersedia' => $copies->where('status', 'tersedia')->pluck('lokasi_rak')->filter()->unique()->values(),
+        ]);
     }
 
     public static function cariJudulQuery(Builder $builder, string $query): Builder
@@ -158,7 +175,7 @@ class DataPerpustakaan
     public static function judulKatalog(): Collection
     {
         return self::katalogQuery()
-            ->get()->map(fn ($title) => self::judulDto($title));
+            ->get()->map(fn ($title) => self::judulPublikDto($title));
     }
 
     public static function cariJudul(string $slug): ?Fluent
@@ -398,7 +415,12 @@ class DataPerpustakaan
     {
         $before = $audit->sebelum ?? [];
         $changes = collect($audit->sesudah ?? [])->except('id')->filter(fn ($value, $key) => ($before[$key] ?? null) !== $value)
-            ->map(fn ($value, $key) => Str::headline($key).' '.(string) ($before[$key] ?? 'kosong').' → '.(string) ($value ?? 'kosong'));
+            ->map(fn ($value, $key) => match ($key) {
+                'role_id' => 'Peran '.(Role::find($before[$key] ?? null)?->nama ?? 'kosong').' → '.(Role::find($value)?->nama ?? 'kosong'),
+                'kategori_id' => 'Kategori '.(Kategori::find($before[$key] ?? null)?->nama ?? 'kosong').' → '.(Kategori::find($value)?->nama ?? 'kosong'),
+                'aktif' => 'Status akun '.(array_key_exists($key, $before) ? ($before[$key] ? 'Aktif' : 'Nonaktif') : 'kosong').' → '.($value ? 'Aktif' : 'Nonaktif'),
+                default => Str::headline($key).' '.(string) ($before[$key] ?? 'kosong').' → '.(string) ($value ?? 'kosong'),
+            });
 
         return new Fluent([
             'waktu' => self::lokal($audit->terjadi_pada_utc), 'aktor' => $audit->aktor->name,

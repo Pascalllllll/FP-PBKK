@@ -22,15 +22,21 @@ class MutasiPerpustakaan
 
     public function jalankan(User $actor, bool $admin, Closure $action): mixed
     {
-        return Transaksi::jalankan(function () use ($actor, $admin, $action) {
-            $fresh = User::with('role')->lockForUpdate()->findOrFail($actor->id);
-            abort_unless($fresh->aktif && (! $admin || $fresh->isAdmin()), 403);
-            if ($jti = request()->attributes->get('jwt_jti')) {
-                abort_unless($fresh->sesiJwt()->whereKey($jti)->whereNull('dicabut_pada_utc')->where('kedaluwarsa_pada_utc', '>', Waktu::sekarang())->exists(), 403);
-            }
+        try {
+            return Transaksi::jalankan(function () use ($actor, $admin, $action) {
+                $fresh = User::with('role')->lockForUpdate()->findOrFail($actor->id);
+                abort_unless($fresh->aktif && (! $admin || $fresh->isAdmin()), 403);
+                if ($jti = request()->attributes->get('jwt_jti')) {
+                    abort_unless($fresh->sesiJwt()->whereKey($jti)->whereNull('dicabut_pada_utc')->where('kedaluwarsa_pada_utc', '>', Waktu::sekarang())->exists(), 403);
+                }
 
-            return $action($fresh);
-        });
+                return $action($fresh);
+            });
+        } catch (ValidationException $exception) {
+            $exception->errorBag(request()->attributes->get('validation_error_bag', 'default'));
+
+            throw $exception;
+        }
     }
 
     private function pastikan(bool $valid, string $field, string $message): void

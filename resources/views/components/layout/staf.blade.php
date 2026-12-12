@@ -73,6 +73,11 @@
     </header>
 
     <main id="konten" tabindex="-1" {{ $attributes->class(['mx-auto max-w-[72rem] px-5 pt-8 pb-20 outline-none sm:px-8 lg:px-12 lg:pt-12']) }}>
+        @if ($errors->getBag('default')->any())
+            <x-pemberitahuan nada="bahaya" :judul="$errors->getBag('default')->first()" class="mb-6">
+                Periksa isian formulir dan status data terbaru sebelum mencoba kembali.
+            </x-pemberitahuan>
+        @endif
         @if ($berhasil)
             <x-pemberitahuan nada="sukses" :judul="is_array($berhasil) ? $berhasil['judul'] : $berhasil" tutup class="mb-6">
                 {{ is_array($berhasil) ? ($berhasil['rinci'] ?? '') : '' }}

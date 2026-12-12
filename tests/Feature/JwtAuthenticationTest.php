@@ -92,4 +92,12 @@ class JwtAuthenticationTest extends TestCase
         $this->withSession(['akun_demo' => 'admin'])->get('/staf')->assertRedirect(route('masuk'));
         $this->get('/staf/laporan/sirkulasi')->assertRedirect(route('masuk'));
     }
+
+    public function test_failed_logins_are_still_rate_limited_after_validation_rollback(): void
+    {
+        foreach (range(1, 10) as $attempt) {
+            $this->post('/masuk', ['nama_pengguna' => 'does.not.exist', 'kata_sandi' => 'wrong'])->assertSessionHasErrors('nama_pengguna');
+        }
+        $this->post('/masuk', ['nama_pengguna' => 'does.not.exist', 'kata_sandi' => 'wrong'])->assertStatus(429)->assertHeader('Retry-After');
+    }
 }

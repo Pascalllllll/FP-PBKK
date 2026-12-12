@@ -53,13 +53,15 @@ class SirkulasiTest extends TestCase
 
     public function test_checkout_persists_actor_due_date_and_availability(): void
     {
+        Eksemplar::where('kode', '0004')->delete();
         $this->post('/staf/peminjaman', $this->pinjam())->assertSessionHas('berhasil');
         $loan = $this->member->pinjaman()->firstOrFail();
         $this->assertSame('rina.wulandari', $loan->petugasPinjam->nama_pengguna);
         $this->assertSame('2026-12-16', $loan->jatuh_tempo->toDateString());
         $this->assertSame('2026-12-09 03:00:00', $loan->dipinjam_pada_utc->format('Y-m-d H:i:s'));
         $this->assertSame('dipinjam', $loan->eksemplar->status);
-        $this->assertSame(3, DataPerpustakaan::cariJudul($this->title->slug)->tersedia);
+        $this->assertSame(2, DataPerpustakaan::cariJudul($this->title->slug)->tersedia);
+        $this->get('/judul/'.$this->title->slug)->assertOk()->assertViewHas('judul', fn ($title) => $title->tersedia === 2);
         $this->get('/staf/peminjaman?anggota=001')->assertOk()->assertSee('Anggota Uji');
         $this->assertDatabaseHas('pinjaman', ['id' => $loan->id, 'jatuh_tempo' => '2026-12-16']);
         $this->travelTo(CarbonImmutable::parse('2026-12-15 10:00', 'Asia/Jakarta'));
@@ -75,6 +77,7 @@ class SirkulasiTest extends TestCase
         $this->assertSame($first, $replay);
         $this->assertSame(1, $this->member->pinjaman()->count());
         $this->postJson('/staf/peminjaman', [...$data, 'eksemplar' => '0002'])->assertStatus(409);
+        $this->post('/staf/peminjaman', [...$data, 'eksemplar' => '0002'])->assertStatus(409)->assertSee('Buka formulir baru');
         $this->assertDatabaseHas('permintaan_sirkulasi', ['id' => $data['id_permintaan'], 'pinjaman_id' => $first['pinjaman_id']]);
     }
 
@@ -152,6 +155,14 @@ class SirkulasiTest extends TestCase
         $this->post('/staf/eksemplar/0001/arsip', ['kode' => '0001', 'alasan' => 'Selesai'])->assertSessionHas('berhasil');
         $this->assertSame(2, $this->member->pinjaman()->count());
         $this->get('/staf/anggota/001')->assertOk()->assertSee('0001');
+        $this->post('/staf/koleksi/'.$this->title->slug.'/arsip', ['alasan' => 'Penarikan koleksi'])->assertSessionHas('gagal');
+        $this->postJson('/staf/pengembalian', $this->kembali('0002'))->assertOk();
+        foreach (['0002', '0003', '0004'] as $code) {
+            $this->post('/staf/eksemplar/'.$code.'/arsip', ['kode' => $code, 'alasan' => 'Penarikan koleksi'])->assertSessionHas('berhasil');
+        }
+        $this->post('/staf/koleksi/'.$this->title->slug.'/arsip', ['alasan' => 'Penarikan koleksi'])->assertSessionHas('berhasil');
+        $this->get('/judul/'.$this->title->slug)->assertNotFound();
+        $this->get('/staf/koleksi/'.$this->title->slug)->assertOk()->assertSee('0001');
     }
 
     public function test_failure_between_loan_and_copy_update_rolls_back_everything(): void

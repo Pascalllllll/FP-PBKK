@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\KebijakanSirkulasi;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\AuditService;
 use App\Services\Transaksi;
 use App\Support\Normalisasi;
 use App\Support\Waktu;
@@ -44,6 +45,7 @@ class CreateAdmin extends Command
             KebijakanSirkulasi::firstOrCreate(['id' => 1], [
                 'durasi_hari' => 7, 'batas_pinjaman_aktif' => 3, 'diubah_oleh_id' => $user->id, 'diubah_pada_utc' => Waktu::sekarang(),
             ]);
+            app(AuditService::class)->catat($user, 'akun', 'Buat akun admin melalui bootstrap', $user);
             $this->info('Akun admin dan kebijakan awal tersedia.');
 
             return self::SUCCESS;

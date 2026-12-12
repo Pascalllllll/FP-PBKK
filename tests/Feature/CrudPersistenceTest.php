@@ -108,4 +108,21 @@ class CrudPersistenceTest extends TestCase
         $category = Kategori::first();
         $this->post('/staf/koleksi/kategori/'.$category->id.'/arsip', ['alasan' => 'Uji'])->assertForbidden();
     }
+
+    public function test_last_active_admin_is_preserved(): void
+    {
+        $this->post('/staf/pengaturan/staf/admin/status')->assertSessionHas('gagal');
+        $this->assertTrue(User::where('nama_pengguna', 'admin')->firstOrFail()->aktif);
+    }
+
+    public function test_category_archival_requires_reclassifying_active_titles(): void
+    {
+        $category = Kategori::create(['nama' => 'Kategori Sementara']);
+        $title = Judul::create(['judul' => 'Judul Pindahan', 'penulis' => 'Penulis', 'kategori_id' => $category->id]);
+        $this->post('/staf/koleksi/kategori/'.$category->id.'/arsip', ['slug' => (string) $category->id, 'alasan' => 'Penataan'])->assertSessionHas('gagal');
+        $this->put('/staf/koleksi/'.$title->slug, ['judul' => $title->judul, 'penulis' => $title->penulis, 'kategori' => 'Sastra'])->assertSessionHas('berhasil');
+        $this->post('/staf/koleksi/kategori/'.$category->id.'/arsip', ['slug' => (string) $category->id, 'alasan' => 'Penataan selesai'])->assertSessionHas('berhasil');
+        $this->assertNotNull($category->fresh()->diarsipkan_pada_utc);
+        $this->put('/staf/koleksi/'.$title->slug, ['judul' => $title->judul, 'penulis' => $title->penulis, 'kategori' => $category->nama])->assertSessionHasErrorsIn('ubahJudul', 'kategori');
+    }
 }

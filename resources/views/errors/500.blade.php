@@ -10,7 +10,10 @@
     @else
         <p>Perubahan yang baru dikirim belum tentu tersimpan. Periksa datanya dulu sebelum mengirim ulang.</p>
     @endif
-    <p>Kalau galat ini terus muncul, sampaikan ke admin perpustakaan beserta waktu kejadiannya: {{ now()->translatedFormat('j F Y, H.i') }} WIB.</p>
+    <p>Kalau galat ini terus muncul, sampaikan ke admin perpustakaan beserta waktu kejadiannya {{ \App\Support\DataPerpustakaan::hariIni()->translatedFormat('j F Y, H.i') }} WIB.</p>
+    @if (request()->attributes->get('request_id'))
+        <p>Nomor penelusuran {{ request()->attributes->get('request_id') }}</p>
+    @endif
 
     <x-slot:aksi>
         <x-tombol :href="$ulang">{{ $baca ? 'Muat ulang' : 'Kembali ke halaman sebelumnya' }}</x-tombol>

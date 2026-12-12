@@ -74,7 +74,7 @@ function terapkan(pilihan, asal = null) {
         })
         .catch(() => {});
 
-    transisi.finished.finally(() => {
+    transisi.finished.catch(() => {}).finally(() => {
         delete akar.dataset.transisi;
     });
 }
