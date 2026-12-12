@@ -1,0 +1,130 @@
+digraph ERD {
+graph [bgcolor="white", fontname="DejaVu Sans", fontsize=22, labelloc=t, pad=0.4, nodesep=0.5, ranksep=0.9];
+node [fontname="DejaVu Sans", fontsize=12, color="#94a3b8", style="filled", fillcolor="#f8fafc", margin="0.18,0.12"];
+edge [fontname="DejaVu Sans", fontsize=10, color="#64748b", arrowsize=0.75];
+graph [rankdir=LR, label="ERD implementasi — Ruang Pustaka
+SQLite · nama tabel dan kolom berasal dari migrasi aktual", fontsize=24, splines=polyline];
+"roles" [shape=plain, label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#cbd5e1"><TR><TD COLSPAN="3" BGCOLOR="#172554"><FONT COLOR="white"><B>roles</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK</TD><TD PORT="p_id" ALIGN="LEFT">id</TD><TD ALIGN="LEFT">INTEGER</TD></TR>
+<TR><TD ALIGN="LEFT">UK</TD><TD PORT="p_kode" ALIGN="LEFT">kode</TD><TD ALIGN="LEFT">VARCHAR(20)</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_nama" ALIGN="LEFT">nama</TD><TD ALIGN="LEFT">VARCHAR(20)</TD></TR></TABLE>>];
+"users" [shape=plain, label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#cbd5e1"><TR><TD COLSPAN="3" BGCOLOR="#172554"><FONT COLOR="white"><B>users</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK</TD><TD PORT="p_id" ALIGN="LEFT">id</TD><TD ALIGN="LEFT">INTEGER</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_name" ALIGN="LEFT">name</TD><TD ALIGN="LEFT">varchar</TD></TR>
+<TR><TD ALIGN="LEFT">UK</TD><TD PORT="p_email" ALIGN="LEFT">email</TD><TD ALIGN="LEFT">varchar ?</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_email_verified_at" ALIGN="LEFT">email_verified_at</TD><TD ALIGN="LEFT">datetime ?</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_password" ALIGN="LEFT">password</TD><TD ALIGN="LEFT">varchar</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_remember_token" ALIGN="LEFT">remember_token</TD><TD ALIGN="LEFT">varchar ?</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_created_at" ALIGN="LEFT">created_at</TD><TD ALIGN="LEFT">datetime ?</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_updated_at" ALIGN="LEFT">updated_at</TD><TD ALIGN="LEFT">datetime ?</TD></TR>
+<TR><TD ALIGN="LEFT">FK</TD><TD PORT="p_role_id" ALIGN="LEFT">role_id</TD><TD ALIGN="LEFT">INTEGER</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_nama_pengguna" ALIGN="LEFT">nama_pengguna</TD><TD ALIGN="LEFT">varchar</TD></TR>
+<TR><TD ALIGN="LEFT">UK</TD><TD PORT="p_nama_pengguna_normal" ALIGN="LEFT">nama_pengguna_normal</TD><TD ALIGN="LEFT">varchar</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_aktif" ALIGN="LEFT">aktif</TD><TD ALIGN="LEFT">tinyint(1)</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_terakhir_masuk_utc" ALIGN="LEFT">terakhir_masuk_utc</TD><TD ALIGN="LEFT">datetime ?</TD></TR></TABLE>>];
+"sesi_jwt" [shape=plain, label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#cbd5e1"><TR><TD COLSPAN="3" BGCOLOR="#172554"><FONT COLOR="white"><B>sesi_jwt</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK</TD><TD PORT="p_jti" ALIGN="LEFT">jti</TD><TD ALIGN="LEFT">VARCHAR(36)</TD></TR>
+<TR><TD ALIGN="LEFT">FK</TD><TD PORT="p_akun_staf_id" ALIGN="LEFT">akun_staf_id</TD><TD ALIGN="LEFT">BIGINT</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_diterbitkan_pada_utc" ALIGN="LEFT">diterbitkan_pada_utc</TD><TD ALIGN="LEFT">TIMESTAMP</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_kedaluwarsa_pada_utc" ALIGN="LEFT">kedaluwarsa_pada_utc</TD><TD ALIGN="LEFT">TIMESTAMP</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_dicabut_pada_utc" ALIGN="LEFT">dicabut_pada_utc</TD><TD ALIGN="LEFT">TIMESTAMP ?</TD></TR></TABLE>>];
+"kategori" [shape=plain, label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#cbd5e1"><TR><TD COLSPAN="3" BGCOLOR="#172554"><FONT COLOR="white"><B>kategori</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK</TD><TD PORT="p_id" ALIGN="LEFT">id</TD><TD ALIGN="LEFT">INTEGER</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_nama" ALIGN="LEFT">nama</TD><TD ALIGN="LEFT">VARCHAR(50)</TD></TR>
+<TR><TD ALIGN="LEFT">UK</TD><TD PORT="p_nama_normal" ALIGN="LEFT">nama_normal</TD><TD ALIGN="LEFT">VARCHAR(50)</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_diarsipkan_pada_utc" ALIGN="LEFT">diarsipkan_pada_utc</TD><TD ALIGN="LEFT">TIMESTAMP ?</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_alasan_arsip" ALIGN="LEFT">alasan_arsip</TD><TD ALIGN="LEFT">TEXT ?</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_created_at" ALIGN="LEFT">created_at</TD><TD ALIGN="LEFT">TIMESTAMP</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_updated_at" ALIGN="LEFT">updated_at</TD><TD ALIGN="LEFT">TIMESTAMP</TD></TR></TABLE>>];
+"judul" [shape=plain, label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#cbd5e1"><TR><TD COLSPAN="3" BGCOLOR="#172554"><FONT COLOR="white"><B>judul</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK</TD><TD PORT="p_id" ALIGN="LEFT">id</TD><TD ALIGN="LEFT">INTEGER</TD></TR>
+<TR><TD ALIGN="LEFT">FK</TD><TD PORT="p_kategori_id" ALIGN="LEFT">kategori_id</TD><TD ALIGN="LEFT">BIGINT</TD></TR>
+<TR><TD ALIGN="LEFT">UK</TD><TD PORT="p_slug" ALIGN="LEFT">slug</TD><TD ALIGN="LEFT">VARCHAR(255)</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_judul" ALIGN="LEFT">judul</TD><TD ALIGN="LEFT">VARCHAR(200)</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_penulis" ALIGN="LEFT">penulis</TD><TD ALIGN="LEFT">VARCHAR(150)</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_isbn" ALIGN="LEFT">isbn</TD><TD ALIGN="LEFT">VARCHAR(20) ?</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_isbn_normal" ALIGN="LEFT">isbn_normal</TD><TD ALIGN="LEFT">VARCHAR(20) ?</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_edisi" ALIGN="LEFT">edisi</TD><TD ALIGN="LEFT">VARCHAR(60) ?</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_penerbit" ALIGN="LEFT">penerbit</TD><TD ALIGN="LEFT">VARCHAR(150) ?</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_tahun" ALIGN="LEFT">tahun</TD><TD ALIGN="LEFT">INTEGER ?</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_deskripsi" ALIGN="LEFT">deskripsi</TD><TD ALIGN="LEFT">TEXT ?</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_diarsipkan_pada_utc" ALIGN="LEFT">diarsipkan_pada_utc</TD><TD ALIGN="LEFT">TIMESTAMP ?</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_alasan_arsip" ALIGN="LEFT">alasan_arsip</TD><TD ALIGN="LEFT">TEXT ?</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_created_at" ALIGN="LEFT">created_at</TD><TD ALIGN="LEFT">TIMESTAMP</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_updated_at" ALIGN="LEFT">updated_at</TD><TD ALIGN="LEFT">TIMESTAMP</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_teks_pencarian" ALIGN="LEFT">teks_pencarian</TD><TD ALIGN="LEFT">TEXT</TD></TR></TABLE>>];
+"eksemplar" [shape=plain, label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#cbd5e1"><TR><TD COLSPAN="3" BGCOLOR="#172554"><FONT COLOR="white"><B>eksemplar</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK</TD><TD PORT="p_id" ALIGN="LEFT">id</TD><TD ALIGN="LEFT">INTEGER</TD></TR>
+<TR><TD ALIGN="LEFT">FK</TD><TD PORT="p_judul_id" ALIGN="LEFT">judul_id</TD><TD ALIGN="LEFT">BIGINT</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_kode" ALIGN="LEFT">kode</TD><TD ALIGN="LEFT">VARCHAR(30)</TD></TR>
+<TR><TD ALIGN="LEFT">UK</TD><TD PORT="p_kode_normal" ALIGN="LEFT">kode_normal</TD><TD ALIGN="LEFT">VARCHAR(30)</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_lokasi_rak" ALIGN="LEFT">lokasi_rak</TD><TD ALIGN="LEFT">VARCHAR(60) ?</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_status" ALIGN="LEFT">status</TD><TD ALIGN="LEFT">VARCHAR(20)</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_catatan_kondisi" ALIGN="LEFT">catatan_kondisi</TD><TD ALIGN="LEFT">TEXT ?</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_diarsipkan_pada_utc" ALIGN="LEFT">diarsipkan_pada_utc</TD><TD ALIGN="LEFT">TIMESTAMP ?</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_alasan_arsip" ALIGN="LEFT">alasan_arsip</TD><TD ALIGN="LEFT">TEXT ?</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_created_at" ALIGN="LEFT">created_at</TD><TD ALIGN="LEFT">TIMESTAMP</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_updated_at" ALIGN="LEFT">updated_at</TD><TD ALIGN="LEFT">TIMESTAMP</TD></TR></TABLE>>];
+"anggota" [shape=plain, label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#cbd5e1"><TR><TD COLSPAN="3" BGCOLOR="#172554"><FONT COLOR="white"><B>anggota</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK</TD><TD PORT="p_id" ALIGN="LEFT">id</TD><TD ALIGN="LEFT">INTEGER</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_nomor" ALIGN="LEFT">nomor</TD><TD ALIGN="LEFT">VARCHAR(20)</TD></TR>
+<TR><TD ALIGN="LEFT">UK</TD><TD PORT="p_nomor_normal" ALIGN="LEFT">nomor_normal</TD><TD ALIGN="LEFT">VARCHAR(20)</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_nama" ALIGN="LEFT">nama</TD><TD ALIGN="LEFT">VARCHAR(120)</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_email" ALIGN="LEFT">email</TD><TD ALIGN="LEFT">VARCHAR(120) ?</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_telepon" ALIGN="LEFT">telepon</TD><TD ALIGN="LEFT">VARCHAR(20) ?</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_berlaku_sampai" ALIGN="LEFT">berlaku_sampai</TD><TD ALIGN="LEFT">DATE</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_diblokir_pada_utc" ALIGN="LEFT">diblokir_pada_utc</TD><TD ALIGN="LEFT">TIMESTAMP ?</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_alasan_blokir" ALIGN="LEFT">alasan_blokir</TD><TD ALIGN="LEFT">TEXT ?</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_diarsipkan_pada_utc" ALIGN="LEFT">diarsipkan_pada_utc</TD><TD ALIGN="LEFT">TIMESTAMP ?</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_alasan_arsip" ALIGN="LEFT">alasan_arsip</TD><TD ALIGN="LEFT">TEXT ?</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_created_at" ALIGN="LEFT">created_at</TD><TD ALIGN="LEFT">TIMESTAMP</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_updated_at" ALIGN="LEFT">updated_at</TD><TD ALIGN="LEFT">TIMESTAMP</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_nama_pencarian" ALIGN="LEFT">nama_pencarian</TD><TD ALIGN="LEFT">varchar</TD></TR></TABLE>>];
+"pinjaman" [shape=plain, label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#cbd5e1"><TR><TD COLSPAN="3" BGCOLOR="#172554"><FONT COLOR="white"><B>pinjaman</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK</TD><TD PORT="p_id" ALIGN="LEFT">id</TD><TD ALIGN="LEFT">INTEGER</TD></TR>
+<TR><TD ALIGN="LEFT">FK</TD><TD PORT="p_anggota_id" ALIGN="LEFT">anggota_id</TD><TD ALIGN="LEFT">BIGINT</TD></TR>
+<TR><TD ALIGN="LEFT">FK</TD><TD PORT="p_eksemplar_id" ALIGN="LEFT">eksemplar_id</TD><TD ALIGN="LEFT">BIGINT</TD></TR>
+<TR><TD ALIGN="LEFT">FK</TD><TD PORT="p_petugas_pinjam_id" ALIGN="LEFT">petugas_pinjam_id</TD><TD ALIGN="LEFT">BIGINT</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_dipinjam_pada_utc" ALIGN="LEFT">dipinjam_pada_utc</TD><TD ALIGN="LEFT">TIMESTAMP</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_jatuh_tempo" ALIGN="LEFT">jatuh_tempo</TD><TD ALIGN="LEFT">DATE</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_dikembalikan_pada_utc" ALIGN="LEFT">dikembalikan_pada_utc</TD><TD ALIGN="LEFT">TIMESTAMP ?</TD></TR>
+<TR><TD ALIGN="LEFT">FK</TD><TD PORT="p_petugas_kembali_id" ALIGN="LEFT">petugas_kembali_id</TD><TD ALIGN="LEFT">BIGINT ?</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_kondisi_kembali" ALIGN="LEFT">kondisi_kembali</TD><TD ALIGN="LEFT">VARCHAR(10) ?</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_catatan_kembali" ALIGN="LEFT">catatan_kembali</TD><TD ALIGN="LEFT">TEXT ?</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_created_at" ALIGN="LEFT">created_at</TD><TD ALIGN="LEFT">TIMESTAMP</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_updated_at" ALIGN="LEFT">updated_at</TD><TD ALIGN="LEFT">TIMESTAMP</TD></TR></TABLE>>];
+"kebijakan_sirkulasi" [shape=plain, label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#cbd5e1"><TR><TD COLSPAN="3" BGCOLOR="#172554"><FONT COLOR="white"><B>kebijakan_sirkulasi</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK</TD><TD PORT="p_id" ALIGN="LEFT">id</TD><TD ALIGN="LEFT">INTEGER</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_durasi_hari" ALIGN="LEFT">durasi_hari</TD><TD ALIGN="LEFT">INTEGER</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_batas_pinjaman_aktif" ALIGN="LEFT">batas_pinjaman_aktif</TD><TD ALIGN="LEFT">INTEGER</TD></TR>
+<TR><TD ALIGN="LEFT">FK</TD><TD PORT="p_diubah_oleh_id" ALIGN="LEFT">diubah_oleh_id</TD><TD ALIGN="LEFT">BIGINT</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_diubah_pada_utc" ALIGN="LEFT">diubah_pada_utc</TD><TD ALIGN="LEFT">TIMESTAMP</TD></TR></TABLE>>];
+"audit" [shape=plain, label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#cbd5e1"><TR><TD COLSPAN="3" BGCOLOR="#172554"><FONT COLOR="white"><B>audit</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK</TD><TD PORT="p_id" ALIGN="LEFT">id</TD><TD ALIGN="LEFT">INTEGER</TD></TR>
+<TR><TD ALIGN="LEFT">FK</TD><TD PORT="p_aktor_id" ALIGN="LEFT">aktor_id</TD><TD ALIGN="LEFT">BIGINT</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_jenis_aksi" ALIGN="LEFT">jenis_aksi</TD><TD ALIGN="LEFT">VARCHAR(30)</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_objek_tipe" ALIGN="LEFT">objek_tipe</TD><TD ALIGN="LEFT">VARCHAR(50)</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_objek_id" ALIGN="LEFT">objek_id</TD><TD ALIGN="LEFT">VARCHAR(255)</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_sebelum" ALIGN="LEFT">sebelum</TD><TD ALIGN="LEFT">TEXT ?</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_sesudah" ALIGN="LEFT">sesudah</TD><TD ALIGN="LEFT">TEXT ?</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_alasan" ALIGN="LEFT">alasan</TD><TD ALIGN="LEFT">TEXT ?</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_request_id" ALIGN="LEFT">request_id</TD><TD ALIGN="LEFT">VARCHAR(36)</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_terjadi_pada_utc" ALIGN="LEFT">terjadi_pada_utc</TD><TD ALIGN="LEFT">TIMESTAMP</TD></TR></TABLE>>];
+"permintaan_sirkulasi" [shape=plain, label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#cbd5e1"><TR><TD COLSPAN="3" BGCOLOR="#172554"><FONT COLOR="white"><B>permintaan_sirkulasi</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK</TD><TD PORT="p_id" ALIGN="LEFT">id</TD><TD ALIGN="LEFT">VARCHAR(36)</TD></TR>
+<TR><TD ALIGN="LEFT">FK</TD><TD PORT="p_aktor_id" ALIGN="LEFT">aktor_id</TD><TD ALIGN="LEFT">BIGINT</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_jenis_aksi" ALIGN="LEFT">jenis_aksi</TD><TD ALIGN="LEFT">VARCHAR(20)</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_payload_hash" ALIGN="LEFT">payload_hash</TD><TD ALIGN="LEFT">VARCHAR(64)</TD></TR>
+<TR><TD ALIGN="LEFT">FK</TD><TD PORT="p_pinjaman_id" ALIGN="LEFT">pinjaman_id</TD><TD ALIGN="LEFT">BIGINT ?</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_http_status" ALIGN="LEFT">http_status</TD><TD ALIGN="LEFT">INTEGER</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_hasil" ALIGN="LEFT">hasil</TD><TD ALIGN="LEFT">TEXT</TD></TR>
+<TR><TD ALIGN="LEFT"></TD><TD PORT="p_created_at" ALIGN="LEFT">created_at</TD><TD ALIGN="LEFT">TIMESTAMP</TD></TR></TABLE>>];
+{rank=same; roles; kategori; anggota;}
+{rank=same; users; judul;}
+{rank=same; sesi_jwt; audit; kebijakan_sirkulasi; eksemplar;}
+{rank=same; pinjaman;}
+{rank=same; permintaan_sirkulasi;}
+"roles":e -> "users":w [dir=both, arrowtail="teetee", arrowhead="crowodot", label="role_id"];
+"users":e -> "sesi_jwt":w [dir=both, arrowtail="teetee", arrowhead="crowodot", label="akun_staf_id"];
+"kategori":e -> "judul":w [dir=both, arrowtail="teetee", arrowhead="crowodot", label="kategori_id"];
+"judul":e -> "eksemplar":w [dir=both, arrowtail="teetee", arrowhead="crowodot", label="judul_id"];
+"users":e -> "pinjaman":w [dir=both, arrowtail="teeodot", arrowhead="crowodot", label="petugas_kembali_id"];
+"users":e -> "pinjaman":w [dir=both, arrowtail="teetee", arrowhead="crowodot", label="petugas_pinjam_id"];
+"eksemplar":e -> "pinjaman":w [dir=both, arrowtail="teetee", arrowhead="crowodot", label="eksemplar_id"];
+"anggota":e -> "pinjaman":w [dir=both, arrowtail="teetee", arrowhead="crowodot", label="anggota_id"];
+"users":e -> "kebijakan_sirkulasi":w [dir=both, arrowtail="teetee", arrowhead="teeodot", label="diubah_oleh_id"];
+"users":e -> "audit":w [dir=both, arrowtail="teetee", arrowhead="crowodot", label="aktor_id"];
+"pinjaman":e -> "permintaan_sirkulasi":w [dir=both, arrowtail="teeodot", arrowhead="crowodot", label="pinjaman_id"];
+"users":e -> "permintaan_sirkulasi":w [dir=both, arrowtail="teetee", arrowhead="crowodot", label="aktor_id"];
+legend [shape=note, fontsize=12, label=<PK = primary key · FK = foreign key<BR ALIGN="LEFT"/>UK = unique · ? = nullable<BR ALIGN="LEFT"/>Crow's foot + lingkaran = nol atau banyak.<BR ALIGN="LEFT"/>Garis ganda = tepat satu; lingkaran + garis = opsional.<BR ALIGN="LEFT"/>Singleton kebijakan: id=1.<BR ALIGN="LEFT"/>Satu pinjaman aktif per eksemplar: partial UNIQUE.<BR ALIGN="LEFT"/>Audit objek: referensi polimorfik tanpa FK lintas tabel.<BR ALIGN="LEFT"/>Timestamp UTC; tanggal bisnis WIB.<BR ALIGN="LEFT"/>Tabel infrastruktur: lihat database.sql.<BR ALIGN="LEFT"/>>];
+{rank=same; legend; roles; kategori; anggota;}
+}

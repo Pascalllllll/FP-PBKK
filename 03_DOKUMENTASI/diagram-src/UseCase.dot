@@ -1,0 +1,50 @@
+digraph UseCase {
+graph [bgcolor="white", fontname="DejaVu Sans", fontsize=22, labelloc=t, pad=0.4, nodesep=0.5, ranksep=0.9];
+node [fontname="DejaVu Sans", fontsize=12, color="#94a3b8", style="filled", fillcolor="#f8fafc", margin="0.18,0.12"];
+edge [fontname="DejaVu Sans", fontsize=10, color="#64748b", arrowsize=0.75];
+graph [rankdir=LR, label="Use case — Ruang Pustaka
+MVP · izin sesuai PRD bagian 4 dan AUTH-02"];
+node [shape=ellipse];
+pengunjung [shape=plaintext, fontsize=18, label="Pengunjung"];
+petugas [shape=plaintext, fontsize=18, label="Petugas"];
+admin [shape=plaintext, fontsize=18, label="Admin"];
+admin -> petugas [arrowhead=empty, label="mewarisi kemampuan"];
+subgraph cluster_produk {
+ label="Ruang Pustaka"; color="#cbd5e1"; style=rounded;
+ katalog [label="Lihat katalog, cari/filter
+dan detail ketersediaan"];
+ login [label="Login akun aktif / logout
+JWT dapat dicabut"];
+ dashboard [label="Lihat dashboard
+sesuai role"];
+ koleksi [label="Tambah / ubah kategori,
+judul dan eksemplar"];
+ kondisi [label="Catat kondisi eksemplar
+di luar pinjaman aktif"];
+ anggota [label="Daftar / ubah anggota
+dan baca riwayat"];
+ blokir [label="Blokir / buka blokir
+dengan alasan"];
+ pinjam [label="Catat peminjaman"];
+ validasi [label="Validasi anggota, kuota,
+keterlambatan dan eksemplar"];
+ kembali [label="Catat pengembalian"];
+ catatan [label="Pilih normal / rusak
+catatan wajib jika rusak"];
+ laporan [label="Lihat laporan
+dan ekspor CSV"];
+ arsip [label="Arsip kategori, judul,
+eksemplar dan anggota", fillcolor="#eef2ff"];
+ kebijakan [label="Ubah durasi / batas pinjam", fillcolor="#eef2ff"];
+ staf [label="Buat / reset sandi /
+aktif-nonaktif staf", fillcolor="#eef2ff"];
+ audit [label="Telusuri audit administratif", fillcolor="#eef2ff"];
+ pinjam -> validasi [style=dashed, label="«include»"];
+ kembali -> catatan [style=dashed, label="«include»"];
+}
+pengunjung -> katalog [arrowhead=none];
+petugas -> katalog [arrowhead=none];
+petugas -> {login dashboard koleksi kondisi anggota blokir pinjam kembali laporan} [arrowhead=none];
+admin -> {arsip kebijakan staf audit} [arrowhead=none];
+catatan_izin [shape=note, label=<Blokir: Petugas dan Admin.<BR ALIGN="LEFT"/>Arsip: hanya Admin, wajib lolos validasi histori.<BR ALIGN="LEFT"/>Anggota MVP bukan akun login.<BR ALIGN="LEFT"/>Layanan pinjam/kembali melalui Petugas.<BR ALIGN="LEFT"/>>];
+}

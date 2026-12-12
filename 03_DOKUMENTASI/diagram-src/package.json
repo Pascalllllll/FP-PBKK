@@ -1,0 +1,12 @@
+{
+  "name": "ruang-pustaka-diagrams",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node render.mjs"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "@viz-js/viz": "3.32.0"
+  }
+}

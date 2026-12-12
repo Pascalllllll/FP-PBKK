@@ -4,6 +4,8 @@ Versi 3, 12 Desember 2026. Diagram berikut menggambarkan schema SQLite yang suda
 
 ## Entitas dan kardinalitas
 
+Versi fisik tersedia sebagai [SVG](../../02_DATABASE/ERD.svg) dan [PNG](../../02_DATABASE/ERD.png), dibangkitkan dari introspeksi migrasi aktual. [database.sql](../../02_DATABASE/database.sql) menyertakan seluruh DDL, indeks dan trigger tanpa data akun/anggota lokal. Diagram Mermaid di bawah memakai label entitas logis; pemetaan nama fisiknya dijelaskan setelah diagram.
+
 ```mermaid
 erDiagram
     ROLE ||--o{ AKUN_STAF : menetapkan_izin
