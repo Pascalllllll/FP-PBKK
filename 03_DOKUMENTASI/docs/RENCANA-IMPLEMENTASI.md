@@ -188,7 +188,7 @@ Permintaan memenuhi PRD diterapkan sesuai tahapan rilis dalam bagian 5. Rilis MV
 | Lanjutan | Buku digital | Sepakati hak akses, penyimpanan berkas, distribusi dan metadata digital. |
 | Lanjutan | MARC | Sepakati mapping bibliografi, format impor/ekspor dan pengenal eksternal. |
 
-ERD versi 2 mendefinisikan schema untuk MVP dan checklist penilaian yang sudah jelas. ERD P1/lanjutan disusun ketika kebijakannya ditetapkan sesuai PRD.
+ERD versi 3 mendefinisikan schema implementasi MVP dan checklist penilaian yang sudah jelas. ERD P1/lanjutan disusun ketika kebijakannya ditetapkan sesuai PRD.
 
 ## 13. Kriteria selesai dan bukti penilaian
 
@@ -203,3 +203,17 @@ ERD versi 2 mendefinisikan schema untuk MVP dan checklist penilaian yang sudah j
 - Catatan keputusan pilot dan status domain/hosting dapat diperiksa saat rilis.
 
 Urutan implementasi adalah tahap 0 → 1 → 2 → 3 → 4 → 5 → 6 → 7. Audit dan test terkait ditambahkan bersama fitur masing-masing agar penyimpangan diketahui sebelum integrasi akhir.
+
+## 14. Integrasi origin yang disetujui
+
+Pengguna menyetujui struktur folder dan UI origin dengan backend/schema lokal tetap dipertahankan. Implementasi integrasi dilakukan pada branch `codex/integrasi-origin-backend`; commit origin `a102934` dan implementasi lokal `4828745` menjadi kedua induk merge.
+
+1. Pindahkan seluruh aplikasi, termasuk controller, Form Request, service, command, migrasi, test, fixture dan script baru, ke `01_SOURCE_CODE/aplikasi-web/`. Selesaikan konflik lokasi secara eksplisit dan pertahankan penghapusan login/data demo lama.
+2. Pertahankan pembaruan tabel mobile dan header dari origin. Gabungkan dengan dashboard per role, validasi dan filter audit database lokal.
+3. Cadangkan serta pindahkan `.env`, SQLite dan storage privat yang tidak ikut Git; perbarui path bila diperlukan dan bersihkan cache setelah pemindahan.
+4. Gunakan `02_DATABASE/` untuk SQL dan ERD fisik yang sesuai migrasi. Pertahankan direktori pengumpulan `03_DOKUMENTASI/`, `04_LAPORAN/`, `05_VIDEO_DEMO/` dari origin. PRD dan dokumen teknis berada pada `03_DOKUMENTASI/`.
+5. Pisahkan izin blokir dan arsip dalam use case; jelaskan validasi ulang, idempotensi dan commit/rollback pada activity diagram. Sertakan source diagram agar pembaruan dapat direproduksi.
+6. Sesuaikan README, link dokumen, web root Caddy, cron dan langkah deployment dengan direktori baru. Lengkapi status dan bukti verifikasi yang sebelumnya belum tersedia.
+7. Jalankan kembali suite backend, build frontend, verifikasi ekspor/import SQL, restore drill, benchmark terisolasi dan pemeriksaan browser mobile dari direktori baru. Pastikan tidak ada secret atau database runtime yang masuk commit.
+
+Integrasi repository dapat dinyatakan selesai setelah butir ini terbukti pada [verifikasi](VERIFIKASI.md). Syarat rilis publik/pilot pada tahap 7 tetap dicatat terpisah karena domain/VPS dan perangkat/keputusan institusi belum tersedia. Laporan akhir dan video perkuliahan berada di direktori pengumpulan sebagai tempat tujuan; tidak dinyatakan telah dibuat oleh integrasi ini.

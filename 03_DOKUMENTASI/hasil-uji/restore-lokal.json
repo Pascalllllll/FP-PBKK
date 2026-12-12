@@ -1,0 +1,14 @@
+{
+  "backup": "pustaka-20261212T134636Z-9f08b2fc.sqlite",
+  "restore": "restore-drill-1797083196.sqlite",
+  "duration_seconds": 0.128,
+  "schema_equal": true,
+  "row_counts_equal": true,
+  "integrity": "ok",
+  "foreign_key_violations": 0,
+  "restored_application_checks": {
+    "checkout": true,
+    "checkin": true,
+    "copy_available": true
+  }
+}

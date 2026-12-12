@@ -1,0 +1,18 @@
+{
+  "source_commit": "019155f4ccd2df473238a60d0ab62edbaa63e922",
+  "environment": "fresh temporary checkout without vendor, node_modules, .env, database or build assets",
+  "checks": {
+    "composer_setup": "passed",
+    "feature_tests": "passed"
+  },
+  "test_configuration": "testing, in-memory SQLite; concurrency tests use separate temporary SQLite files",
+  "vite_manifest": true,
+  "seed_counts": {
+    "roles": 2,
+    "users": 3,
+    "judul": 19,
+    "eksemplar": 36,
+    "anggota": 12,
+    "pinjaman": 29
+  }
+}

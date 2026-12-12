@@ -13,6 +13,8 @@ php artisan serve --host=127.0.0.1 --port=8000
 
 Buka `http://127.0.0.1:8000`, lalu `/masuk` untuk panel staf. `composer setup` memasang dependensi, membuat `.env` jika belum ada, menghasilkan APP_KEY/JWT_SECRET jika kosong, membuat SQLite, menjalankan migrasi dan seed demo lokal, serta membangun Vite. Pengulangan setup mempertahankan key dan data yang sudah ada. Untuk perubahan frontend langsung, jalankan `npm run dev` pada terminal kedua.
 
+Seluruh command aplikasi dijalankan dari `01_SOURCE_CODE/aplikasi-web/`. Jika berpindah dari struktur lama di root, cadangkan SQLite dahulu dan pindahkan juga `.env`, database serta storage privat yang diabaikan Git. Pertahankan APP_KEY/JWT_SECRET, perbarui `DB_DATABASE` bila memakai path absolut, lalu jalankan `composer dump-autoload` dan `php artisan optimize:clear` agar cache tidak merujuk lokasi lama. Dependency dan asset dapat dipasang/dibangun ulang melalui setup.
+
 | Akun demo lokal | Kata sandi | Role/status |
 |---|---|---|
 | `admin` | `PustakaDemo2026!` | Admin aktif |
@@ -80,9 +82,12 @@ Urutan demo backend: login Admin → buat judul dan tiga eksemplar berkode nol a
 php artisan app:backup
 php artisan app:restore /path/cadangan.sqlite --database=/path/baru/pemulihan.sqlite
 php artisan schedule:list
+php scripts/restore-drill.php
 ```
 
 Backup memakai snapshot SQLite `VACUUM INTO` yang mencakup transaksi WAL ter-commit. Restore ke berkas baru memeriksa integritas, FK, schema (termasuk indeks/trigger), hash berkas dan jumlah baris. Direktori cadangan privat tidak disajikan melalui web. Scheduler menyediakan backup harian pukul 01.00 WIB; cron server tetap harus diaktifkan. Salinan off-server dapat memakai [script SSH/rsync](scripts/backup-offsite.sh) atau disk Laravel yang sudah dikonfigurasi.
+
+`restore-drill.php` memerlukan admin aktif pada database sumber. Script membuat snapshot, memulihkan ke file baru, lalu menjalankan CRUD dan pinjam/kembali hanya pada hasil pemulihan. JSON bukti dan database hasil drill disimpan privat; database sumber tidak menerima data uji tambahan.
 
 [Panduan deployment](../../03_DOKUMENTASI/docs/DEPLOYMENT.md) memuat opsi domain Student Pack, subdomain Namecheap, VPS Oracle Always Free, HTTPS, build, izin SQLite, cron, backup off-server, restore dan smoke test. Template tersedia di [deploy/Caddyfile.example](deploy/Caddyfile.example).
 
