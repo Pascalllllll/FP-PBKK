@@ -31,7 +31,7 @@
         </div>
     @else
         <div class="gulir-x rounded-panel border border-garis bg-permukaan">
-            <table class="tabel">
+            <table class="tabel tabel-tumpuk">
                 <caption class="sr-only">Catatan audit{{ $jenis !== '' ? ' jenis '.Str::lower($daftarJenis[$jenis]) : '' }}, terbaru di atas</caption>
                 <thead>
                     <tr>
@@ -45,13 +45,13 @@
                 <tbody>
                     @foreach ($catatan as $baris)
                         <tr>
-                            <td class="text-[13px] whitespace-nowrap text-sekunder">
+                            <td data-label="Waktu" class="text-[13px] whitespace-nowrap text-sekunder">
                                 <time datetime="{{ $baris->waktu->toIso8601String() }}">{{ $baris->waktu->translatedFormat('j M Y') }}<span class="block text-xs text-tersier">{{ $baris->waktu->format('H.i') }} WIB</span></time>
                             </td>
-                            <td class="whitespace-nowrap">{{ $baris->aktor }}</td>
-                            <td class="min-w-[10rem] font-medium text-utama">{{ $baris->tindakan }}</td>
-                            <td class="min-w-[10rem]">{{ $baris->objek }}</td>
-                            <td class="min-w-[16rem] text-[13px] leading-relaxed text-sekunder">{{ $baris->ringkasan }}</td>
+                            <td data-label="Aktor" class="whitespace-nowrap max-sm:whitespace-normal">{{ $baris->aktor }}</td>
+                            <td class="penuh min-w-[10rem] font-medium text-utama max-sm:order-first">{{ $baris->tindakan }}</td>
+                            <td data-label="Objek" class="penuh min-w-[10rem]">{{ $baris->objek }}</td>
+                            <td data-label="Ringkasan" class="penuh min-w-[16rem] text-[13px] leading-relaxed text-sekunder">{{ $baris->ringkasan }}</td>
                         </tr>
                     @endforeach
                 </tbody>

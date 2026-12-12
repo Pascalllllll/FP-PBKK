@@ -1,3 +1,35 @@
+# Ruang Pustaka
+
+Sistem informasi perpustakaan berbasis Laravel (Final Project PBKK).
+
+## Struktur folder
+
+```
+01_SOURCE_CODE/aplikasi-web/   kode sumber aplikasi (Laravel)
+02_DATABASE/                   database.sql, ERD.png
+03_DOKUMENTASI/                UseCase.png, ActivityDiagram.png, Screenshot/
+04_LAPORAN/                    Laporan_Final_Project.pdf
+05_VIDEO_DEMO/                 Video_Demo.mp4
+```
+
+## Cara menjalankan
+
+Kebutuhan: PHP 8.3+, Composer, Node.js (npm).
+
+```bash
+cd 01_SOURCE_CODE/aplikasi-web
+composer run setup      # install dependensi, buat .env, generate key, migrasi SQLite, build aset
+php artisan serve
+```
+
+Buka http://127.0.0.1:8000.
+
+Masuk ke panel staf lewat tombol **Masuk staf** dengan nama pengguna `admin` (peran Admin) atau `rina.wulandari` (peran Petugas). Kata sandi bebas, karena aplikasi memakai data contoh.
+
+Saat mengembangkan tampilan, jalankan `npm run dev` di terminal terpisah agar perubahan CSS/JS langsung terlihat.
+
+---
+
 <p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
 <p align="center">
