@@ -56,8 +56,8 @@ Masuk sebagai `deploy` (`sudo -iu deploy`). Ganti URL repo sesuai `git remote -v
 
 ```bash
 umask 0007
-git clone URL_REPO /srv/ruang-pustaka/app
-cd /srv/ruang-pustaka/app
+git clone URL_REPO /srv/ruang-pustaka/repo
+cd /srv/ruang-pustaka/repo/01_SOURCE_CODE/aplikasi-web
 composer install --no-dev --prefer-dist --optimize-autoloader
 cp .env.example .env
 chmod 640 .env
@@ -97,7 +97,7 @@ Build asset di workstation menggunakan Node 22.12+ dari commit yang sama:
 ```bash
 npm ci
 npm run build
-rsync -a public/build/ deploy@IP_VPS:/srv/ruang-pustaka/app/public/build/
+rsync -a public/build/ deploy@IP_VPS:/srv/ruang-pustaka/repo/01_SOURCE_CODE/aplikasi-web/public/build/
 ```
 
 Atur SSH key pengguna `deploy` atau salin melalui akun administratif dan pindahkan dengan izin yang benar. Alternatifnya build pada server yang mempunyai Node sesuai. Pastikan seluruh `public/build/` terkirim, `manifest.json` ada dan `public/hot` tidak ada. Pada server jalankan `php artisan optimize`.
@@ -120,7 +120,7 @@ Caddy mengurus sertifikat dan redirect HTTP→HTTPS sehingga sertifikat Namechea
 Tambahkan pada crontab `deploy`; server contoh berzona UTC, jadwal Laravel sudah memakai WIB:
 
 ```cron
-* * * * * cd /srv/ruang-pustaka/app && umask 0007 && /usr/bin/php artisan schedule:run >> storage/logs/scheduler.log 2>&1
+* * * * * cd /srv/ruang-pustaka/repo/01_SOURCE_CODE/aplikasi-web && umask 0007 && /usr/bin/php artisan schedule:run >> storage/logs/scheduler.log 2>&1
 ```
 
 Backup terjadwal setiap 01.00 WIB. Uji `php artisan app:backup` dan `php artisan schedule:list`. Jangan memakai `cp` pada database aktif karena perubahan terakhir mungkin berada di WAL.
@@ -134,7 +134,7 @@ BACKUP_DESTINATION='backupuser@backup-host:/private/pustaka/' bash scripts/backu
 Script membuat snapshot terverifikasi dan checksum SHA-256, lalu mengirim keduanya lewat SSH/rsync. Kegagalan snapshot/pengiriman menghasilkan exit code gagal. Jadwalkan pukul 18.15 UTC (01.15 WIB), dengan tujuan sebenarnya:
 
 ```cron
-15 18 * * * cd /srv/ruang-pustaka/app && BACKUP_DESTINATION='backupuser@backup-host:/private/pustaka/' bash scripts/backup-offsite.sh >> storage/logs/backup-offsite.log 2>&1
+15 18 * * * cd /srv/ruang-pustaka/repo/01_SOURCE_CODE/aplikasi-web && BACKUP_DESTINATION='backupuser@backup-host:/private/pustaka/' bash scripts/backup-offsite.sh >> storage/logs/backup-offsite.log 2>&1
 ```
 
 Unduh kembali snapshot dan `.sha256`, jalankan `sha256sum -c NAMA.sqlite.sha256` dari direktori unduhan, lalu uji restore. Opsi `BACKUP_DISK` tersedia untuk disk Laravel yang sudah dikonfigurasi; adapter S3 tidak terpasang secara default. Pantau exit code cron, ruang disk dan umur cadangan off-server ≤24 jam untuk RPO. Retensi disepakati institusi; script tidak menghapus cadangan otomatis.

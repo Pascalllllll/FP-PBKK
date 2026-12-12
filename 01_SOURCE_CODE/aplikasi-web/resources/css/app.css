@@ -346,6 +346,56 @@
         }
     }
 
+    /* Tabel bertumpuk: di layar sempit setiap baris menjadi kartu agar semua kolom terbaca tanpa gulir ke samping. */
+    @media (width < 40rem) {
+        .tabel-tumpuk,
+        .tabel-tumpuk tbody {
+            display: block;
+        }
+
+        .tabel-tumpuk thead {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+
+        .tabel-tumpuk tr {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 0.75rem 1rem;
+            padding: 1rem 0.875rem;
+            border-top: 1px solid var(--rp-garis-lembut);
+        }
+
+        .tabel-tumpuk tbody:first-of-type tr:first-child {
+            border-top: 0;
+        }
+
+        .tabel-tumpuk td {
+            display: block;
+            min-width: 0 !important;
+            padding: 0;
+            border: 0;
+            text-align: left !important;
+        }
+
+        .tabel-tumpuk td.penuh {
+            grid-column: 1 / -1;
+        }
+
+        .tabel-tumpuk td[data-label]::before {
+            content: attr(data-label);
+            display: block;
+            margin-bottom: 0.125rem;
+            color: var(--rp-teks-tersier);
+            font-size: 0.6875rem;
+            font-weight: 500;
+        }
+    }
+
     .gulir-x {
         --gulir-latar: var(--rp-bg-permukaan);
         --gulir-tepi: color-mix(in oklab, var(--rp-garis-kontrol) 45%, transparent);

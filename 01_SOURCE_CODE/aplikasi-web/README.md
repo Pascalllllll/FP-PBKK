@@ -1,0 +1,89 @@
+# Ruang Pustaka
+
+Aplikasi perpustakaan satu lokasi dengan backend Laravel 13, database SQLite persisten, dan frontend Blade/Vite. Pengunjung membuka katalog; Petugas melayani koleksi, anggota, sirkulasi, dan laporan; Admin juga mengelola arsip, kebijakan, akun staf, dan audit. Acuan produk: [PRD](../../03_DOKUMENTASI/PRD-Ruang-Pustaka.md).
+
+## Menjalankan lokal
+
+Kebutuhan: PHP 8.3+ dengan `pdo_sqlite`, `sqlite3`, `mbstring`, XML/DOM, curl, zip dan extension standar Laravel; Composer 2; Node 22.12+ beserta npm. Versi dependensi dikunci di lockfile.
+
+```bash
+composer setup
+php artisan serve --host=127.0.0.1 --port=8000
+```
+
+Buka `http://127.0.0.1:8000`, lalu `/masuk` untuk panel staf. `composer setup` memasang dependensi, membuat `.env` jika belum ada, menghasilkan APP_KEY/JWT_SECRET jika kosong, membuat SQLite, menjalankan migrasi dan seed demo lokal, serta membangun Vite. Pengulangan setup mempertahankan key dan data yang sudah ada. Untuk perubahan frontend langsung, jalankan `npm run dev` pada terminal kedua.
+
+| Akun demo lokal | Kata sandi | Role/status |
+|---|---|---|
+| `admin` | `PustakaDemo2026!` | Admin aktif |
+| `rina.wulandari` | `PustakaDemo2026!` | Petugas aktif |
+| `dewi.anggraini` | `PustakaDemo2026!` | Petugas nonaktif; login ditolak |
+
+`DatabaseSeeder` hanya memasukkan data demo pada `local`/`testing`. Produksi memakai akun baru melalui `php artisan app:admin nama.admin --nama="Nama Admin"`, dengan kata sandi melalui prompt tersembunyi. Jangan menjalankan `DemoSeeder` pada produksi. Akun lama hasil upgrade dipertahankan sebagai `legacy-ID` dengan role Petugas; bootstrap admin dilakukan eksplisit.
+
+### Migrasi SQLite dan pemecahan masalah
+
+```bash
+php --ini
+php -m
+php artisan migrate
+npm ci
+npm run build
+```
+
+Pada Ubuntu 24.04/PHP 8.3, aktifkan driver dengan `sudo apt install php8.3-sqlite3`. CLI membaca berkas yang ditunjukkan `php --ini`, umumnya `/etc/php/8.3/cli/php.ini` dan symlink `/etc/php/8.3/cli/conf.d/*sqlite3.ini`; PHP-FPM memakai `/etc/php/8.3/fpm/conf.d/`. Paket Ubuntu mengaktifkan keduanya. Restart `php8.3-fpm` setelah pemasangan untuk web server. Pada instalasi manual, aktifkan `extension=pdo_sqlite` dan `extension=sqlite3` di konfigurasi PHP yang benar. Verifikasi `php -m` menampilkan keduanya.
+
+Galat `Vite manifest not found ... public/build/manifest.json` diselesaikan dengan `npm ci && npm run build`. Untuk produksi, kirim seluruh direktori `public/build`, termasuk manifest dan font. SQLite lokal berada di `database/database.sqlite`; `.env` dapat memakai `DB_DATABASE` berupa path absolut. Gunakan migrasi tambahan; `migrate:fresh` menghapus data dan hanya dipakai pada database uji terpisah.
+
+## Backend dan database
+
+Alur penulisan adalah route → middleware JWT/role/CSRF → controller/Form Request → service transaksi → model Eloquent/constraint SQLite → Blade/JSON. Backend benar-benar membaca dan menulis database; tidak memakai array `DataContoh` untuk layanan aplikasi.
+
+| Bagian | Implementasi |
+|---|---|
+| Route dan controller | `routes/web.php`, `app/Http/Controllers/` |
+| Validasi input | `app/Http/Requests/`, pemeriksaan bisnis ulang dalam service |
+| Authentication | `JwtAuth`, `Staf`, `ThrottleLogin`, `config/jwt.php` |
+| CRUD dan audit | `MutasiPerpustakaan`, `AuditService` |
+| Pinjam/kembali dan retry | `SirkulasiService`, `Transaksi`, `permintaan_sirkulasi` |
+| Model/relasi | `app/Models/`, `database/migrations/` |
+| Katalog, dashboard, laporan | `DataPerpustakaan` dan controller modul |
+| Frontend | `resources/views/`, `resources/js/modul/` |
+
+Lihat [ERD implementasi dan constraint](../../03_DOKUMENTASI/docs/ERD.md), [rencana](../../03_DOKUMENTASI/docs/RENCANA-IMPLEMENTASI.md), [status](../../03_DOKUMENTASI/docs/STATUS-IMPLEMENTASI.md), serta [bukti verifikasi PRD/UAT](../../03_DOKUMENTASI/docs/VERIFIKASI.md).
+
+JWT HS256 memakai secret terpisah, claim identitas/waktu/issuer/audience, cookie HttpOnly host-only SameSite=Lax (Secure di produksi), dan tabel `sesi_jwt` untuk pencabutan. Role serta status akun dibaca ulang pada setiap request. Logout mencabut sesi saat ini; reset sandi/nonaktif mencabut seluruh sesi. Form tetap memakai CSRF. Admin terakhir dilindungi server, termasuk ketika dua admin bertindak bersamaan.
+
+Database memiliki role, akun staf, sesi JWT, kategori, judul, eksemplar, anggota, pinjaman, satu kebijakan sirkulasi, audit, dan hasil permintaan sirkulasi. FK membatasi penghapusan; arsip mempertahankan histori. Partial unique index menolak dua pinjaman aktif pada satu eksemplar. Transaksi SQLite diserialkan sebelum membaca aturan bisnis, memakai WAL, busy timeout 5 detik, dan retry terbatas. Kode/nomor berbentuk teks; tanggal bisnis WIB disimpan `YYYY-MM-DD`, timestamp kejadian UTC.
+
+`kebijakan_sirkulasi` menyimpan aturan batas/durasi (SIR-04). `permintaan_sirkulasi` menyimpan hasil awal agar retry UUID yang sama tidak menggandakan transaksi (SIR-03). `audit` menyimpan perubahan administratif untuk ditelusuri Admin (AUD-01). Pelaksana pinjam/kembali tersimpan langsung pada `pinjaman`. Ketiganya memiliki fungsi berbeda.
+
+## Pengujian dan demo penilaian
+
+```bash
+composer test
+vendor/bin/pint --test
+composer validate --strict
+composer check-platform-reqs --lock
+composer audit --locked
+npm run build
+python3 scripts/benchmark.py
+```
+
+Test memakai database terpisah; konkurensi memakai dua proses dengan file SQLite temporer. Benchmark membuat database baru di `storage/app/private/benchmarks/`, berisi 10.000 judul, 20.000 eksemplar, 50.000 histori dan 10 sesi staf; tidak mengubah SQLite pengembangan. Hasil HTTP lokal tidak menggantikan pengukuran VPS atau waktu pelayanan manusia pada pilot.
+
+Urutan demo backend: login Admin → buat judul dan tiga eksemplar berkode nol awal → buat anggota → login Petugas dan pinjam/kembalikan → refresh katalog untuk melihat stok → buka laporan/CSV → login Admin dan telusuri audit → tunjukkan relasi pada ERD dan test konkurensi/rollback. Membuka halaman admin sebagai Petugas harus menghasilkan 403. Simpan ulang permintaan JSON dengan UUID sama untuk menunjukkan idempotensi.
+
+## Backup, restore, dan deployment
+
+```bash
+php artisan app:backup
+php artisan app:restore /path/cadangan.sqlite --database=/path/baru/pemulihan.sqlite
+php artisan schedule:list
+```
+
+Backup memakai snapshot SQLite `VACUUM INTO` yang mencakup transaksi WAL ter-commit. Restore ke berkas baru memeriksa integritas, FK, schema (termasuk indeks/trigger), hash berkas dan jumlah baris. Direktori cadangan privat tidak disajikan melalui web. Scheduler menyediakan backup harian pukul 01.00 WIB; cron server tetap harus diaktifkan. Salinan off-server dapat memakai [script SSH/rsync](scripts/backup-offsite.sh) atau disk Laravel yang sudah dikonfigurasi.
+
+[Panduan deployment](../../03_DOKUMENTASI/docs/DEPLOYMENT.md) memuat opsi domain Student Pack, subdomain Namecheap, VPS Oracle Always Free, HTTPS, build, izin SQLite, cron, backup off-server, restore dan smoke test. Template tersedia di [deploy/Caddyfile.example](deploy/Caddyfile.example).
+
+Implementasi lokal dan pengujian otomatis tersedia. Deployment publik, uji staging VPS, 20 pengukuran layanan pinjam/kembali, dan persetujuan kebijakan institusi masih menunggu domain/VPS serta perangkat/pemilik pilot. P1 dan rilis lanjutan mengikuti roadmap PRD sesudah pilot.

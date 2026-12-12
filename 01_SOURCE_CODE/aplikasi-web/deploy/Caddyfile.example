@@ -1,6 +1,6 @@
 # Replace this hostname after configuring its DNS A record.
 pbkk.example.me {
-    root * /srv/ruang-pustaka/app/public
+    root * /srv/ruang-pustaka/repo/01_SOURCE_CODE/aplikasi-web/public
     encode zstd gzip
     php_fastcgi unix//run/php/php8.3-fpm.sock
     file_server

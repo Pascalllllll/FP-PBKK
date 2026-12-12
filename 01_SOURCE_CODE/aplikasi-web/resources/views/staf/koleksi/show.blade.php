@@ -119,7 +119,7 @@
                     <p class="px-5 py-6 text-sm text-sekunder">Judul ini belum pernah dipinjam. Setiap peminjaman dan pengembalian akan tercatat di sini beserta petugas yang melayani.</p>
                 @else
                     <div class="gulir-x">
-                        <table class="tabel">
+                        <table class="tabel tabel-tumpuk">
                             <caption class="sr-only">Riwayat peminjaman {{ $judul->judul }}, terbaru di atas</caption>
                             <thead>
                                 <tr>
@@ -131,18 +131,18 @@
                             </thead>
                             @foreach ([$riwayatAwal, $riwayatLain] as $kelompok => $daftar)
                                 @if ($daftar->isNotEmpty())
-                                    <tbody @if ($kelompok === 1) id="riwayat-lain" class="hidden data-terbuka:table-row-group" @endif>
+                                    <tbody @if ($kelompok === 1) id="riwayat-lain" class="hidden data-terbuka:table-row-group max-sm:data-terbuka:block" @endif>
                                         @foreach ($daftar as $pinjaman)
                                             <tr>
-                                                <td class="min-w-[9rem]">
+                                                <td class="penuh min-w-[9rem]">
                                                     <a href="{{ route('staf.anggota.show', $pinjaman->nomor_anggota) }}" class="rounded-[2px] text-utama hover:underline hover:underline-offset-4">{{ $pinjaman->nama_anggota }}</a>
                                                     <span class="block text-xs text-tersier tabular-nums">{{ $pinjaman->kode }}</span>
                                                 </td>
-                                                <td class="text-[13px]">
+                                                <td data-label="Dipinjam" class="text-[13px]">
                                                     <span class="whitespace-nowrap">{{ $pinjaman->dipinjam->translatedFormat('j M Y') }}</span>
                                                     <span class="block text-xs text-tersier">oleh {{ $pinjaman->dilayani }}</span>
                                                 </td>
-                                                <td class="text-[13px]">
+                                                <td data-label="Dikembalikan" class="text-[13px]">
                                                     @if ($pinjaman->dikembalikan)
                                                         <span class="whitespace-nowrap">{{ $pinjaman->dikembalikan->translatedFormat('j M Y') }}</span>
                                                         <span class="block text-xs text-tersier">diterima {{ $pinjaman->diterima }}</span>
@@ -150,7 +150,7 @@
                                                         <span class="text-sekunder">Belum</span>
                                                     @endif
                                                 </td>
-                                                <td class="min-w-[9.5rem]">
+                                                <td data-label="Keterangan" class="penuh min-w-[9.5rem]">
                                                     <x-keterangan-pinjaman :pinjaman="$pinjaman" />
                                                     @if ($pinjaman->catatan)
                                                         <span class="block text-xs text-sekunder">{{ $pinjaman->catatan }}</span>

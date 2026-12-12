@@ -68,8 +68,8 @@
             <x-ikon nama="menu" class="size-5" />
             Menu
         </button>
-        <a href="{{ route('staf.dashboard') }}" class="inline-flex h-11 items-center rounded-kontrol px-2 font-serif text-lg font-medium">Ruang Pustaka</a>
-        <span class="w-[4.5rem]" aria-hidden="true"></span>
+        <a href="{{ route('staf.dashboard') }}" class="inline-flex h-11 items-center rounded-kontrol px-2 font-serif text-lg font-medium whitespace-nowrap">Ruang Pustaka</a>
+        <span class="w-[4.5rem] max-[22.5rem]:hidden" aria-hidden="true"></span>
     </header>
 
     <main id="konten" tabindex="-1" {{ $attributes->class(['mx-auto max-w-[72rem] px-5 pt-8 pb-20 outline-none sm:px-8 lg:px-12 lg:pt-12']) }}>
