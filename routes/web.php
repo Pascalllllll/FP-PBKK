@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AuthController;
 use App\Support\DataContoh;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
@@ -166,44 +167,11 @@ Route::get('judul/{slug}', function (string $slug) {
     ]);
 })->name('katalog.show');
 
-Route::get('masuk', function () {
-    if (DataContoh::akun(session('akun_demo'))?->aktif) {
-        return redirect()->route('staf.dashboard');
-    }
+Route::get('masuk', [AuthController::class, 'form'])->name('masuk');
+Route::post('masuk', [AuthController::class, 'login'])->middleware('throttle:10,1')->name('masuk.proses');
+Route::post('keluar', [AuthController::class, 'logout'])->middleware('staf')->name('keluar');
 
-    return view('auth.masuk');
-})->name('masuk');
-
-Route::post('masuk', function (Request $request) {
-    $data = $request->validate([
-        'nama_pengguna' => ['required', 'string', 'max:60'],
-        'kata_sandi' => ['required', 'string'],
-    ]);
-
-    $akun = DataContoh::akun($data['nama_pengguna']);
-
-    if (! $akun) {
-        return back()->withErrors(['nama_pengguna' => 'Nama pengguna atau kata sandi salah.'])->onlyInput('nama_pengguna');
-    }
-
-    if (! $akun->aktif) {
-        return back()->withErrors(['nama_pengguna' => 'Akun ini sudah dinonaktifkan. Hubungi admin perpustakaan.'])->onlyInput('nama_pengguna');
-    }
-
-    $request->session()->regenerate();
-    $request->session()->put('akun_demo', $akun->nama_pengguna);
-
-    return redirect()->intended(route('staf.dashboard'));
-})->middleware('throttle:10,1')->name('masuk.proses');
-
-Route::post('keluar', function (Request $request) {
-    $request->session()->invalidate();
-    $request->session()->regenerateToken();
-
-    return redirect()->route('masuk')->with('keluar', true);
-})->name('keluar');
-
-Route::prefix('staf')->name('staf.')->middleware('sesi.demo')->group(function () use ($halaman, $rentang, $csv, $aturanJudul, $aturanAnggota, $sudahDiproses, $tandaiDiproses, $hambatanTeks, $statusEksemplarTeks) {
+Route::prefix('staf')->name('staf.')->middleware('staf')->group(function () use ($halaman, $rentang, $csv, $aturanJudul, $aturanAnggota, $sudahDiproses, $tandaiDiproses, $hambatanTeks, $statusEksemplarTeks) {
     Route::get('/', function () {
         $hariIni = DataContoh::hariIni();
 
@@ -426,7 +394,7 @@ Route::prefix('staf')->name('staf.')->middleware('sesi.demo')->group(function ()
         $request->validateWithBag('arsipKategori', ['slug' => ['required'], 'alasan' => ['required', 'string', 'max:300']]);
 
         return redirect()->route('staf.kategori.index')->with('berhasil', "Kategori {$kategori->nama} diarsipkan. Judul lama di kategori ini tetap tercatat.");
-    })->middleware('sesi.demo:Admin')->name('kategori.arsip');
+    })->middleware('staf:Admin')->name('kategori.arsip');
 
     Route::get('koleksi/{slug}', function (string $slug) {
         $judul = DataContoh::cariJudul($slug) ?? abort(404);
@@ -466,7 +434,7 @@ Route::prefix('staf')->name('staf.')->middleware('sesi.demo')->group(function ()
         $request->validateWithBag('arsipJudul', ['alasan' => ['required', 'string', 'max:300']]);
 
         return redirect()->route('staf.koleksi.show', $judul->slug)->with('berhasil', "{$judul->judul} diarsipkan dan tidak tampil lagi di katalog publik.");
-    })->middleware('sesi.demo:Admin')->name('koleksi.arsip');
+    })->middleware('staf:Admin')->name('koleksi.arsip');
 
     Route::post('koleksi/{slug}/eksemplar', function (Request $request, string $slug) {
         $judul = DataContoh::cariJudul($slug) ?? abort(404);
@@ -513,7 +481,7 @@ Route::prefix('staf')->name('staf.')->middleware('sesi.demo')->group(function ()
         $request->validateWithBag('arsipEksemplar', ['kode' => ['required'], 'alasan' => ['required', 'string', 'max:300']]);
 
         return redirect()->route('staf.koleksi.show', $eksemplar->slug)->with('berhasil', "{$eksemplar->kode} diarsipkan. Kodenya tidak bisa dipakai lagi.");
-    })->middleware('sesi.demo:Admin')->name('eksemplar.arsip');
+    })->middleware('staf:Admin')->name('eksemplar.arsip');
 
     Route::get('anggota', function (Request $request) use ($halaman) {
         $q = trim((string) $request->query('q', ''));
@@ -596,7 +564,7 @@ Route::prefix('staf')->name('staf.')->middleware('sesi.demo')->group(function ()
         $request->validateWithBag('arsipAnggota', ['alasan' => ['required', 'string', 'max:300']]);
 
         return redirect()->route('staf.anggota.show', $anggota->nomor)->with('berhasil', "{$anggota->nama} diarsipkan. Riwayat pinjamannya tetap tersimpan.");
-    })->middleware('sesi.demo:Admin')->name('anggota.arsip');
+    })->middleware('staf:Admin')->name('anggota.arsip');
 
     Route::get('laporan', fn () => redirect()->route('staf.laporan.sirkulasi'))->name('laporan');
 
@@ -660,7 +628,7 @@ Route::prefix('staf')->name('staf.')->middleware('sesi.demo')->group(function ()
         );
     })->whereIn('jenis', ['sirkulasi', 'terlambat', 'terpopuler'])->name('laporan.ekspor');
 
-    Route::middleware('sesi.demo:Admin')->group(function () use ($halaman) {
+    Route::middleware('staf:Admin')->group(function () use ($halaman) {
         Route::get('pengaturan', fn () => redirect()->route('staf.pengaturan.kebijakan'))->name('pengaturan');
 
         Route::get('pengaturan/kebijakan', fn () => view('staf.pengaturan.kebijakan', [

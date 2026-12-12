@@ -2,7 +2,8 @@
 
 namespace App\Providers;
 
-use App\Support\DataContoh;
+use App\Services\JwtAuth;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -13,10 +14,11 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Auth::viaRequest('jwt', fn ($request) => app(JwtAuth::class)->user($request));
         View::composer(['components.layout.staf', 'staf.*'], function ($view) {
-            $view->with('petugas', DataContoh::akun(session('akun_demo')));
+            $view->with('petugas', request()->user());
         });
 
-        Blade::if('admin', fn () => DataContoh::akun(session('akun_demo'))?->peran === 'Admin');
+        Blade::if('admin', fn () => request()->user()?->isAdmin() ?? false);
     }
 }

@@ -38,7 +38,7 @@
             @env('local')
                 <div class="mt-6 rounded-panel border border-dashed border-garis-kontrol px-4 py-3 text-[13px] leading-relaxed text-sekunder">
                     <p class="font-medium text-utama">Mode demo</p>
-                    <p class="mt-0.5">Masuk sebagai <span class="font-medium text-utama">rina.wulandari</span> (Petugas) atau <span class="font-medium text-utama">admin</span> (Admin). Kata sandi apa pun diterima. Akun <span class="font-medium text-utama">dewi.anggraini</span> sudah dinonaktifkan.</p>
+                    <p class="mt-0.5">Masuk sebagai <span class="font-medium text-utama">rina.wulandari</span> (Petugas) atau <span class="font-medium text-utama">admin</span> (Admin). Kata sandi demo adalah PustakaDemo2026!. Akun <span class="font-medium text-utama">dewi.anggraini</span> sudah dinonaktifkan.</p>
                 </div>
             @endenv
 
