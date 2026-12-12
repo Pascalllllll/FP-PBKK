@@ -67,6 +67,8 @@
         </table>
     </div>
 
+    <x-paginasi :halaman="$daftarAkun" satuan="akun" class="mt-4" />
+
     <p class="mt-4 max-w-2xl text-xs leading-relaxed text-sekunder">Admin aktif terakhir tidak bisa dinonaktifkan. Buat atau aktifkan admin lain dulu agar panel ini tetap bisa dikelola.</p>
 
     <x-dialog id="tambah-staf" judul="Tambah akun staf" deskripsi="Pemilik akun mengganti kata sandi sementara setelah masuk pertama kali." :buka="$galatTambah->any()">

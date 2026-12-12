@@ -282,7 +282,7 @@
         @php
             $dialogIni = $galatKondisi->any() && old('kode') === $eksemplar->kode;
             $awalan = 'kondisi-'.$eksemplar->kode;
-            $pilihanStatus = collect($labelStatus)->except($eksemplar->status)->all();
+            $pilihanStatus = $eksemplar->status === 'tersedia' ? ['rusak' => 'Rusak', 'hilang' => 'Hilang'] : ['tersedia' => 'Tersedia'];
             $lokasiRak = $judul->eksemplar->where('status', 'tersedia')->whereNotNull('lokasi')->first()?->lokasi ?? $eksemplar->lokasi;
         @endphp
         <x-dialog :id="$awalan" :judul="'Ubah kondisi '.$eksemplar->kode" :deskripsi="'Status sekarang '.$labelStatus[$eksemplar->status].($eksemplar->lokasi ? ', lokasi '.$eksemplar->lokasi : '').'.'" lebar="sm" :buka="$dialogIni">
@@ -290,7 +290,7 @@
                 @csrf
                 @method('PATCH')
                 <input type="hidden" name="kode" value="{{ $eksemplar->kode }}">
-                <x-opsi-segmen name="status_baru" label="Kondisi baru" :opsi="$pilihanStatus" :nilai="$dialogIni ? old('status_baru') : null" :galat="$dialogIni ? $galatKondisi->first('status_baru') : null" wajib />
+                <x-opsi-segmen name="status_baru" label="Kondisi baru" :opsi="$pilihanStatus" :nilai="$dialogIni ? old('status_baru') : (count($pilihanStatus) === 1 ? 'tersedia' : null)" :galat="$dialogIni ? $galatKondisi->first('status_baru') : null" wajib />
                 <div class="hidden group-has-[[name=status\_baru][value=tersedia]:checked]:block">
                     <x-bidang label="Lokasi rak" :untuk="$awalan.'-lokasi'" catatan="wajib bila tersedia" tanda-wajib :galat="$dialogIni ? $galatKondisi->first('lokasi') : null">
                         <x-masukan :id="$awalan.'-lokasi'" name="lokasi" :value="$dialogIni ? old('lokasi') : $lokasiRak" :galat="$dialogIni ? $galatKondisi->first('lokasi') : null" maxlength="60" data-wajib-jika="status_baru:tersedia" />
@@ -313,8 +313,8 @@
             <form method="POST" action="{{ $kodeArsip ? route('staf.eksemplar.arsip', $kodeArsip) : route('staf.koleksi.show', $judul->slug) }}" data-aksi-dinamis data-periksa novalidate class="mt-5 space-y-5">
                 @csrf
                 <input type="hidden" name="kode" value="{{ $kodeArsip }}" data-isi="kode">
-                <x-bidang label="Alasan" untuk="ae-alasan" catatan="opsional" :galat="$galatArsipEksemplar->first('alasan')">
-                    <textarea id="ae-alasan" name="alasan" rows="2" maxlength="300" aria-describedby="ae-alasan-galat" class="masukan" placeholder="Misalnya rusak berat dan tidak bisa diperbaiki.">{{ $galatArsipEksemplar->any() ? old('alasan') : '' }}</textarea>
+                <x-bidang label="Alasan" untuk="ae-alasan" petunjuk="Tercatat di audit atas nama Anda." :galat="$galatArsipEksemplar->first('alasan')">
+                    <textarea id="ae-alasan" name="alasan" rows="2" maxlength="300" required aria-describedby="ae-alasan-petunjuk ae-alasan-galat" @if ($galatArsipEksemplar->has('alasan')) aria-invalid="true" @endif class="masukan" placeholder="Misalnya rusak berat dan tidak bisa diperbaiki.">{{ $galatArsipEksemplar->any() ? old('alasan') : '' }}</textarea>
                 </x-bidang>
                 <div class="flex flex-wrap items-center justify-end gap-2">
                     <x-tombol varian="hantu" data-dialog-tutup>Batal</x-tombol>
@@ -328,8 +328,8 @@
                 <p class="text-sm leading-relaxed text-sekunder">{{ $judul->judul }} tidak akan tampil di katalog dan tidak bisa diberi eksemplar baru. Riwayatnya tetap tersimpan untuk laporan.</p>
                 <form method="POST" action="{{ route('staf.koleksi.arsip', $judul->slug) }}" data-periksa novalidate class="mt-5 space-y-5">
                     @csrf
-                    <x-bidang label="Alasan" untuk="aj-alasan" catatan="opsional" :galat="$galatArsipJudul->first('alasan')">
-                        <textarea id="aj-alasan" name="alasan" rows="2" maxlength="300" aria-describedby="aj-alasan-galat" class="masukan">{{ $galatArsipJudul->any() ? old('alasan') : '' }}</textarea>
+                    <x-bidang label="Alasan" untuk="aj-alasan" petunjuk="Tercatat di audit atas nama Anda." :galat="$galatArsipJudul->first('alasan')">
+                        <textarea id="aj-alasan" name="alasan" rows="2" maxlength="300" required aria-describedby="aj-alasan-petunjuk aj-alasan-galat" @if ($galatArsipJudul->has('alasan')) aria-invalid="true" @endif class="masukan" placeholder="Misalnya edisi lama, diganti cetakan baru.">{{ $galatArsipJudul->any() ? old('alasan') : '' }}</textarea>
                     </x-bidang>
                     <div class="flex flex-wrap items-center justify-end gap-2">
                         <x-tombol varian="hantu" data-dialog-tutup>Batal</x-tombol>

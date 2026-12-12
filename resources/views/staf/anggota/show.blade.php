@@ -13,7 +13,7 @@
 @endphp
 
 <x-layout.staf :judul="$anggota->nama.' | Anggota'" aktif="anggota">
-    <x-kepala-halaman :judul="$anggota->nama" :sub="'NRP '.$anggota->nomor" :kembali="route('staf.anggota.index')" label-kembali="Semua anggota">
+    <x-kepala-halaman :judul="$anggota->nama" :sub="'Nomor anggota '.$anggota->nomor" :kembali="route('staf.anggota.index')" label-kembali="Semua anggota">
         <x-slot:lencana>
             <x-status-anggota :status="$anggota->status" />
         </x-slot:lencana>
@@ -140,7 +140,7 @@
         <aside class="min-w-0">
             <x-panel judul="Data anggota">
                 <dl class="divide-y divide-garis-lembut px-5 py-2">
-                    <x-data-baris label="NRP"><span class="tabular-nums">{{ $anggota->nomor }}</span></x-data-baris>
+                    <x-data-baris label="Nomor anggota"><span class="tabular-nums">{{ $anggota->nomor }}</span></x-data-baris>
                     <x-data-baris label="Email">
                         @if ($anggota->email)
                             {{ Str::before($anggota->email, '@') }}@<wbr>{{ Str::after($anggota->email, '@') }}
@@ -170,7 +170,7 @@
     </div>
 
     @unless ($diarsipkan)
-        <x-dialog id="ubah-anggota" judul="Ubah data anggota" :deskripsi="'NRP '.$anggota->nomor.' tidak bisa diubah.'" :buka="$galatUbah->any()">
+        <x-dialog id="ubah-anggota" judul="Ubah data anggota" :deskripsi="'Nomor anggota '.$anggota->nomor.' tidak bisa diubah.'" :buka="$galatUbah->any()">
             <form method="POST" action="{{ route('staf.anggota.ubah', $anggota->nomor) }}" data-periksa novalidate class="space-y-5">
                 @csrf
                 @method('PUT')
@@ -230,8 +230,8 @@
                 <x-dialog id="arsip-anggota" judul="Arsipkan anggota?" :deskripsi="$anggota->nama.' tidak bisa meminjam lagi dan hilang dari daftar utama. Riwayatnya tetap tersimpan.'" lebar="sm" :buka="$galatArsip->any()">
                     <form method="POST" action="{{ route('staf.anggota.arsip', $anggota->nomor) }}" data-periksa novalidate class="space-y-5">
                         @csrf
-                        <x-bidang label="Alasan" untuk="aa-alasan" catatan="opsional" :galat="$galatArsip->first('alasan')">
-                            <textarea id="aa-alasan" name="alasan" rows="2" maxlength="300" aria-describedby="aa-alasan-galat" class="masukan" placeholder="Misalnya lulus dan tidak memperpanjang.">{{ $galatArsip->any() ? old('alasan') : '' }}</textarea>
+                        <x-bidang label="Alasan" untuk="aa-alasan" petunjuk="Tercatat di audit atas nama Anda." :galat="$galatArsip->first('alasan')">
+                            <textarea id="aa-alasan" name="alasan" rows="2" maxlength="300" required aria-describedby="aa-alasan-petunjuk aa-alasan-galat" @if ($galatArsip->has('alasan')) aria-invalid="true" @endif class="masukan" placeholder="Misalnya lulus dan tidak memperpanjang.">{{ $galatArsip->any() ? old('alasan') : '' }}</textarea>
                         </x-bidang>
                         <div class="flex flex-wrap items-center justify-end gap-2">
                             <x-tombol varian="hantu" data-dialog-tutup>Batal</x-tombol>

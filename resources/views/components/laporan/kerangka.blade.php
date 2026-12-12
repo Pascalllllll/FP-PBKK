@@ -31,6 +31,6 @@
     {{ $slot }}
 
     <p class="mt-6 max-w-3xl text-xs leading-relaxed text-sekunder">
-        Unduhan CSV memuat semua baris laporan ini, setiap data di kolomnya sendiri. Setiap unduhan dicatat di audit atas nama akun Anda.
+        Unduhan CSV memuat semua baris laporan ini, setiap data di kolomnya sendiri. Saat membuka di Excel atau Google Sheets, impor kolom nomor anggota dan kode eksemplar sebagai Teks agar angka nol di depannya tetap ada. Setiap unduhan dicatat di audit atas nama akun Anda.
     </p>
 </x-layout.staf>

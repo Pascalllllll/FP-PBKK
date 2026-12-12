@@ -92,7 +92,7 @@
                             <a href="{{ route('staf.anggota.show', $pinjaman->nomor_anggota) }}" class="area-sentuh rounded-[2px] font-medium text-utama hover:underline hover:underline-offset-4">{{ $pinjaman->nama_anggota }}</a>
                             <span class="ml-1 text-tersier tabular-nums">{{ $pinjaman->nomor_anggota }}</span>
                         </x-data-baris>
-                        <x-data-baris label="Dipinjam">{{ $pinjaman->dipinjam->translatedFormat('j F Y') }}, dilayani {{ $pinjaman->dilayani }}</x-data-baris>
+                        <x-data-baris label="Dipinjam">{{ $pinjaman->dipinjam->translatedFormat('j F Y, H.i') }} WIB, dilayani {{ $pinjaman->dilayani }}</x-data-baris>
                         <x-data-baris label="Jatuh tempo">{{ $pinjaman->jatuh_tempo->translatedFormat('l, j F Y') }}</x-data-baris>
                         <x-data-baris label="Keterlambatan">
                             @if ($pinjaman->terlambat > 0)

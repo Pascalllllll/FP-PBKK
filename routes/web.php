@@ -266,7 +266,7 @@ Route::prefix('staf')->name('staf.')->middleware('sesi.demo')->group(function ()
         $terbaru = 'Data di bawah sudah memakai status terbaru.';
 
         if (! $anggota) {
-            return redirect()->route('staf.peminjaman')->with('gagal', ['judul' => "NRP {$data['anggota']} tidak ditemukan.", 'rinci' => 'Periksa NRP-nya lalu cari ulang.']);
+            return redirect()->route('staf.peminjaman')->with('gagal', ['judul' => "Nomor anggota {$data['anggota']} tidak ditemukan.", 'rinci' => 'Periksa nomornya lalu cari ulang.']);
         }
 
         if (DataContoh::hambatanPinjam($anggota)) {
@@ -382,8 +382,8 @@ Route::prefix('staf')->name('staf.')->middleware('sesi.demo')->group(function ()
         ]);
     })->name('koleksi.simpan');
 
-    Route::get('koleksi/kategori', fn () => view('staf.koleksi.kategori', [
-        'daftarKategori' => DataContoh::kategori()->sortBy([['diarsipkan_pada', 'asc'], ['nama', 'asc']])->values(),
+    Route::get('koleksi/kategori', fn (Request $request) => view('staf.koleksi.kategori', [
+        'daftarKategori' => $halaman(DataContoh::kategori()->sortBy([['diarsipkan_pada', 'asc'], ['nama', 'asc']])->values(), $request, 10),
     ]))->name('kategori.index');
 
     Route::post('koleksi/kategori', function (Request $request) {
@@ -412,7 +412,7 @@ Route::prefix('staf')->name('staf.')->middleware('sesi.demo')->group(function ()
         return redirect()->route('staf.kategori.index')->with('berhasil', "Kategori {$kategori->nama} diganti menjadi ".Str::squish($data['nama']).'.');
     })->name('kategori.ubah');
 
-    Route::post('koleksi/kategori/{slug}/arsip', function (string $slug) {
+    Route::post('koleksi/kategori/{slug}/arsip', function (Request $request, string $slug) {
         $kategori = DataContoh::cariKategori($slug) ?? abort(404);
 
         if ($kategori->diarsipkan_pada) {
@@ -422,6 +422,8 @@ Route::prefix('staf')->name('staf.')->middleware('sesi.demo')->group(function ()
         if ($kategori->judul_aktif > 0) {
             return back()->with('gagal', ['judul' => "Kategori {$kategori->nama} belum bisa diarsipkan.", 'rinci' => "Pindahkan {$kategori->judul_aktif} judul aktif ke kategori lain dulu."]);
         }
+
+        $request->validateWithBag('arsipKategori', ['slug' => ['required'], 'alasan' => ['required', 'string', 'max:300']]);
 
         return redirect()->route('staf.kategori.index')->with('berhasil', "Kategori {$kategori->nama} diarsipkan. Judul lama di kategori ini tetap tercatat.");
     })->middleware('sesi.demo:Admin')->name('kategori.arsip');
@@ -461,7 +463,7 @@ Route::prefix('staf')->name('staf.')->middleware('sesi.demo')->group(function ()
             return back()->with('gagal', ['judul' => 'Judul belum bisa diarsipkan.', 'rinci' => "Arsipkan dulu {$judul->jumlah_eksemplar} eksemplar yang masih beredar."]);
         }
 
-        $request->validateWithBag('arsipJudul', ['alasan' => ['nullable', 'string', 'max:300']]);
+        $request->validateWithBag('arsipJudul', ['alasan' => ['required', 'string', 'max:300']]);
 
         return redirect()->route('staf.koleksi.show', $judul->slug)->with('berhasil', "{$judul->judul} diarsipkan dan tidak tampil lagi di katalog publik.");
     })->middleware('sesi.demo:Admin')->name('koleksi.arsip');
@@ -489,7 +491,7 @@ Route::prefix('staf')->name('staf.')->middleware('sesi.demo')->group(function ()
 
         $data = $request->validateWithBag('ubahKondisi', [
             'kode' => ['required'],
-            'status_baru' => ['required', Rule::in(array_values(array_diff(['tersedia', 'rusak', 'hilang'], [$eksemplar->status])))],
+            'status_baru' => ['required', Rule::in($eksemplar->status === 'tersedia' ? ['rusak', 'hilang'] : ['tersedia'])],
             'alasan' => ['required', 'string', 'max:300'],
             'lokasi' => ['nullable', 'required_if:status_baru,tersedia', 'string', 'max:60'],
         ]);
@@ -508,7 +510,7 @@ Route::prefix('staf')->name('staf.')->middleware('sesi.demo')->group(function ()
             return back()->with('gagal', ['judul' => "{$eksemplar->kode} belum bisa diarsipkan.", 'rinci' => 'Eksemplar sedang dipinjam. Tunggu sampai dikembalikan.']);
         }
 
-        $request->validateWithBag('arsipEksemplar', ['kode' => ['required'], 'alasan' => ['nullable', 'string', 'max:300']]);
+        $request->validateWithBag('arsipEksemplar', ['kode' => ['required'], 'alasan' => ['required', 'string', 'max:300']]);
 
         return redirect()->route('staf.koleksi.show', $eksemplar->slug)->with('berhasil', "{$eksemplar->kode} diarsipkan. Kodenya tidak bisa dipakai lagi.");
     })->middleware('sesi.demo:Admin')->name('eksemplar.arsip');
@@ -537,9 +539,9 @@ Route::prefix('staf')->name('staf.')->middleware('sesi.demo')->group(function ()
 
     Route::post('anggota', function (Request $request) use ($aturanAnggota) {
         $data = $request->validateWithBag('tambahAnggota', [
-            'nomor' => ['required', 'digits:10', function (string $atribut, mixed $nilai, Closure $gagal) {
+            'nomor' => ['required', 'string', 'max:20', 'regex:/^[A-Za-z0-9.-]+$/', function (string $atribut, mixed $nilai, Closure $gagal) {
                 if ($ada = DataContoh::cariAnggota((string) $nilai)) {
-                    $gagal("NRP {$ada->nomor} sudah dipakai {$ada->nama}.");
+                    $gagal("Nomor {$ada->nomor} sudah dipakai {$ada->nama}.");
                 }
             }],
             ...$aturanAnggota(),
@@ -547,7 +549,7 @@ Route::prefix('staf')->name('staf.')->middleware('sesi.demo')->group(function ()
         ]);
 
         return redirect()->route('staf.anggota.index')->with('berhasil', [
-            'judul' => "{$data['nama']} terdaftar dengan NRP ".trim($data['nomor']).'.',
+            'judul' => "{$data['nama']} terdaftar dengan nomor ".trim($data['nomor']).'.',
             'rinci' => 'Berlaku sampai '.DataContoh::tanggal($data['berlaku_sampai'])->translatedFormat('j F Y').'.',
         ]);
     })->name('anggota.simpan');
@@ -591,7 +593,7 @@ Route::prefix('staf')->name('staf.')->middleware('sesi.demo')->group(function ()
             return back()->with('gagal', ['judul' => "{$anggota->nama} belum bisa diarsipkan.", 'rinci' => "Masih ada {$anggota->pinjaman_aktif->count()} pinjaman aktif yang harus dikembalikan."]);
         }
 
-        $request->validateWithBag('arsipAnggota', ['alasan' => ['nullable', 'string', 'max:300']]);
+        $request->validateWithBag('arsipAnggota', ['alasan' => ['required', 'string', 'max:300']]);
 
         return redirect()->route('staf.anggota.show', $anggota->nomor)->with('berhasil', "{$anggota->nama} diarsipkan. Riwayat pinjamannya tetap tersimpan.");
     })->middleware('sesi.demo:Admin')->name('anggota.arsip');
@@ -635,7 +637,7 @@ Route::prefix('staf')->name('staf.')->middleware('sesi.demo')->group(function ()
         if ($jenis === 'terlambat') {
             return $csv(
                 'pinjaman-terlambat-'.DataContoh::hariIni()->format('Y-m-d-Hi').'.csv',
-                ['NRP', 'Nama anggota', 'Judul', 'Kode eksemplar', 'Jatuh tempo', 'Hari terlambat'],
+                ['Nomor anggota', 'Nama anggota', 'Judul', 'Kode eksemplar', 'Jatuh tempo', 'Hari terlambat'],
                 DataContoh::pinjamanTerlambat()->map(fn (Fluent $p) => [$p->nomor_anggota, $p->nama_anggota, $p->judul, $p->kode, $p->jatuh_tempo->toDateString(), $p->terlambat]),
             );
         }
@@ -678,8 +680,8 @@ Route::prefix('staf')->name('staf.')->middleware('sesi.demo')->group(function ()
             ]);
         })->name('pengaturan.kebijakan.simpan');
 
-        Route::get('pengaturan/staf', fn () => view('staf.pengaturan.staf', [
-            'daftarAkun' => DataContoh::akunStaf(),
+        Route::get('pengaturan/staf', fn (Request $request) => view('staf.pengaturan.staf', [
+            'daftarAkun' => $halaman(DataContoh::akunStaf()->values(), $request, 10),
             'adminAktif' => DataContoh::akunStaf()->where('peran', 'Admin')->where('aktif', true)->count(),
         ]))->name('pengaturan.staf');
 

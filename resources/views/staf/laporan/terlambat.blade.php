@@ -12,7 +12,7 @@
 
         @if ($terlambat->isEmpty())
             <x-kosong judul="Tidak ada pinjaman yang terlambat">
-                Pinjaman yang lewat jatuh tempo akan muncul di sini, lengkap dengan NRP dan jumlah hari keterlambatan.
+                Pinjaman yang lewat jatuh tempo akan muncul di sini, lengkap dengan nomor anggota dan jumlah hari keterlambatan.
             </x-kosong>
         @else
             <div class="gulir-x">

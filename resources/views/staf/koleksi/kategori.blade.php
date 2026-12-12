@@ -1,7 +1,9 @@
 @php
     $galatTambah = $errors->tambahKategori;
     $galatUbah = $errors->ubahKategori;
-    $slugUbah = old('slug');
+    $galatArsip = $errors->arsipKategori;
+    $slugUbah = $galatUbah->any() ? old('slug') : null;
+    $kategoriArsip = $galatArsip->any() && old('slug') ? \App\Support\DataContoh::cariKategori(old('slug')) : null;
 @endphp
 
 <x-layout.staf judul="Kategori koleksi" aktif="koleksi">
@@ -82,7 +84,7 @@
                                         <x-tombol varian="hantu" ukuran="sm" data-dialog-buka="ubah-kategori" :data-isi-slug="$item->slug" :data-isi-nama="$item->nama" :data-aksi="route('staf.kategori.ubah', $item->slug)">Ganti nama<span class="sr-only"> {{ $item->nama }}</span></x-tombol>
                                         @admin
                                             @if ($item->judul_aktif === 0)
-                                                <x-tombol varian="hantu" ukuran="sm" data-dialog-buka="arsip-kategori" :data-isi-nama="$item->nama" :data-aksi="route('staf.kategori.arsip', $item->slug)">Arsipkan<span class="sr-only"> {{ $item->nama }}</span></x-tombol>
+                                                <x-tombol varian="hantu" ukuran="sm" data-dialog-buka="arsip-kategori" :data-isi-slug="$item->slug" :data-isi-nama="$item->nama" :data-aksi="route('staf.kategori.arsip', $item->slug)">Arsipkan<span class="sr-only"> {{ $item->nama }}</span></x-tombol>
                                             @endif
                                         @endadmin
                                     </div>
@@ -93,6 +95,7 @@
                 </tbody>
             </table>
         </div>
+        <x-paginasi :halaman="$daftarKategori" satuan="kategori" class="mt-4" />
     @endif
 
     <p class="mt-4 max-w-2xl text-xs leading-relaxed text-sekunder">
@@ -128,12 +131,18 @@
     </x-dialog>
 
     @admin
-        <x-dialog id="arsip-kategori" judul="Arsipkan kategori?" lebar="sm">
-            <p class="text-sm leading-relaxed text-sekunder">Kategori <span data-isi="nama" class="font-medium text-utama"></span> tidak bisa dipilih lagi untuk judul baru dan hilang dari saringan katalog. Judul lama di dalamnya tetap tercatat.</p>
-            <form method="POST" action="{{ route('staf.kategori.index') }}" data-aksi-dinamis class="mt-6 flex flex-wrap items-center justify-end gap-2">
+        <x-dialog id="arsip-kategori" judul="Arsipkan kategori?" lebar="sm" :buka="$galatArsip->any()">
+            <p class="text-sm leading-relaxed text-sekunder">Kategori <span data-isi="nama" class="font-medium text-utama">{{ $kategoriArsip?->nama }}</span> tidak bisa dipilih lagi untuk judul baru dan hilang dari saringan katalog. Judul lama di dalamnya tetap tercatat.</p>
+            <form method="POST" action="{{ $kategoriArsip ? route('staf.kategori.arsip', $kategoriArsip->slug) : route('staf.kategori.index') }}" data-aksi-dinamis data-periksa novalidate class="mt-5 space-y-5">
                 @csrf
-                <x-tombol varian="hantu" data-dialog-tutup>Batal</x-tombol>
-                <x-tombol type="submit" varian="bahaya" data-memuat="Mengarsipkan…"><span data-label>Arsipkan kategori</span></x-tombol>
+                <input type="hidden" name="slug" value="{{ $kategoriArsip?->slug }}" data-isi="slug">
+                <x-bidang label="Alasan" untuk="ak-alasan" petunjuk="Tercatat di audit atas nama Anda." :galat="$galatArsip->first('alasan')">
+                    <textarea id="ak-alasan" name="alasan" rows="2" maxlength="300" required aria-describedby="ak-alasan-petunjuk ak-alasan-galat" @if ($galatArsip->has('alasan')) aria-invalid="true" @endif class="masukan" placeholder="Misalnya digabung ke kategori Sejarah.">{{ $galatArsip->any() ? old('alasan') : '' }}</textarea>
+                </x-bidang>
+                <div class="flex flex-wrap items-center justify-end gap-2">
+                    <x-tombol varian="hantu" data-dialog-tutup>Batal</x-tombol>
+                    <x-tombol type="submit" varian="bahaya" data-memuat="Mengarsipkan…"><span data-label>Arsipkan kategori</span></x-tombol>
+                </div>
             </form>
         </x-dialog>
     @endadmin
