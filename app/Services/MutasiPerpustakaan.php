@@ -14,7 +14,6 @@ use App\Support\Waktu;
 use Closure;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class MutasiPerpustakaan
@@ -23,12 +22,15 @@ class MutasiPerpustakaan
 
     public function jalankan(User $actor, bool $admin, Closure $action): mixed
     {
-        return DB::transaction(function () use ($actor, $admin, $action) {
+        return Transaksi::jalankan(function () use ($actor, $admin, $action) {
             $fresh = User::with('role')->lockForUpdate()->findOrFail($actor->id);
             abort_unless($fresh->aktif && (! $admin || $fresh->isAdmin()), 403);
+            if ($jti = request()->attributes->get('jwt_jti')) {
+                abort_unless($fresh->sesiJwt()->whereKey($jti)->whereNull('dicabut_pada_utc')->where('kedaluwarsa_pada_utc', '>', Waktu::sekarang())->exists(), 403);
+            }
 
             return $action($fresh);
-        }, 3);
+        });
     }
 
     private function pastikan(bool $valid, string $field, string $message): void

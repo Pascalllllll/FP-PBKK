@@ -5,10 +5,10 @@ namespace App\Console\Commands;
 use App\Models\KebijakanSirkulasi;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\Transaksi;
 use App\Support\Normalisasi;
 use App\Support\Waktu;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
 class CreateAdmin extends Command
@@ -31,7 +31,7 @@ class CreateAdmin extends Command
             return self::FAILURE;
         }
 
-        return DB::transaction(function () use ($data) {
+        return Transaksi::jalankan(function () use ($data) {
             if (User::where('nama_pengguna_normal', Normalisasi::identitas($data['username']))->exists()) {
                 $this->error('Nama pengguna sudah dipakai.');
 
@@ -47,6 +47,6 @@ class CreateAdmin extends Command
             $this->info('Akun admin dan kebijakan awal tersedia.');
 
             return self::SUCCESS;
-        }, 3);
+        });
     }
 }

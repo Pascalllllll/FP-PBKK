@@ -10,7 +10,6 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Fluent;
 use Illuminate\Support\MessageBag;
-use Illuminate\Validation\Rule;
 
 class PerpustakaanController extends Controller
 {
@@ -19,20 +18,13 @@ class PerpustakaanController extends Controller
         $terakhir = max(1, (int) ceil($item->count() / $perHalaman));
         $sekarang = min(max(1, (int) $request->query('halaman', 1)), $terakhir);
 
-        return new LengthAwarePaginator($item->forPage($sekarang, $perHalaman)->values(), $item->count(), $perHalaman, $sekarang, [
-            'path' => $request->url(),
-            'pageName' => 'halaman',
-            'query' => Arr::except($request->query(), 'halaman'),
-        ]);
+        return new LengthAwarePaginator($item->forPage($sekarang, $perHalaman)->values(), $item->count(), $perHalaman, $sekarang, ['path' => $request->url(), 'pageName' => 'halaman', 'query' => Arr::except($request->query(), 'halaman')]);
     }
 
     protected function rentang(Request $request): array
     {
         $hariIni = DataPerpustakaan::hariIni();
-        $bawaan = [
-            'dari' => $hariIni->startOfMonth(),
-            'sampai' => $hariIni->startOfDay(),
-        ];
+        $bawaan = ['dari' => $hariIni->startOfMonth(), 'sampai' => $hariIni->startOfDay()];
         $galat = new MessageBag;
         $baca = function (string $kunci) use ($request, $hariIni, $galat, $bawaan): CarbonImmutable {
             $nilai = $request->query($kunci);
@@ -63,17 +55,6 @@ class PerpustakaanController extends Controller
         }
 
         return $galat->isEmpty() ? [$dari, $sampai, $galat] : [$bawaan['dari'], $bawaan['sampai'], $galat];
-    }
-
-    protected function sudahDiproses(Request $request): bool
-    {
-        return in_array((string) $request->input('id_permintaan'), $request->session()->get('permintaan_selesai', []), true);
-    }
-
-    protected function tandaiDiproses(Request $request): void
-    {
-        $selesai = $request->session()->get('permintaan_selesai', []);
-        $request->session()->put('permintaan_selesai', array_slice([...$selesai, (string) $request->input('id_permintaan')], -50));
     }
 
     protected function hambatanTeks(Fluent $anggota): string
@@ -110,32 +91,6 @@ class PerpustakaanController extends Controller
                 fputcsv($keluaran, array_map(fn ($nilai) => is_string($nilai) && preg_match('/^[=+\-@\t\r]/', $nilai) ? "'".$nilai : $nilai, $kolom), escape: '');
             }
             fclose($keluaran);
-        }, $berkas, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-        ]);
-    }
-
-    protected function aturanJudul()
-    {
-        return [
-            'judul' => ['required', 'string', 'max:200'],
-            'penulis' => ['required', 'string', 'max:150'],
-            'kategori' => ['required', Rule::in(DataPerpustakaan::kategoriAktif()->all())],
-            'isbn' => ['nullable', 'string', 'max:20', 'regex:/^[0-9Xx\s-]+$/'],
-            'edisi' => ['nullable', 'string', 'max:60'],
-            'penerbit' => ['nullable', 'string', 'max:150'],
-            'tahun' => ['nullable', 'integer', 'between:1500,'.DataPerpustakaan::hariIni()->year],
-            'deskripsi' => ['nullable', 'string', 'max:2000'],
-        ];
-    }
-
-    protected function aturanAnggota()
-    {
-        return [
-            'nama' => ['required', 'string', 'max:120'],
-            'berlaku_sampai' => ['required', 'date_format:Y-m-d'],
-            'email' => ['nullable', 'email', 'max:120'],
-            'telepon' => ['nullable', 'string', 'max:20', 'regex:/^[0-9+\s-]+$/'],
-        ];
+        }, $berkas, ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 }

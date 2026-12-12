@@ -12,6 +12,7 @@ abstract class TestCase extends BaseTestCase
     {
         $token = app(JwtAuth::class)->login($username, $password);
         $this->withCookie(config('jwt.cookie'), $token);
+        $this->withCredentials();
 
         return User::where('nama_pengguna', $username)->firstOrFail();
     }

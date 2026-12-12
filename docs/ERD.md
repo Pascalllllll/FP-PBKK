@@ -208,6 +208,8 @@ Checkout membaca dan memvalidasi ulang status anggota, pinjaman aktif anggota, k
 
 Untuk SQLite, gunakan transaksi write `BEGIN IMMEDIATE` sebelum pembacaan aturan, dengan busy timeout dan retry terbatas atas transaksi penuh ketika database sibuk. Semua aksi yang mengubah anggota, eksemplar, kebijakan, dan sirkulasi perlu mengikuti koordinasi yang sama. `lockForUpdate()` saja pada SQLite tidak memberi jaminan row lock. Partial unique index tetap diperlukan sebagai pertahanan database.
 
+Implementasi PHP 8.3 memakai transaksi PDO dan no-op UPDATE pada baris role sebelum pembacaan bisnis untuk memperoleh writer lock SQLite. Laravel baru menerapkan konfigurasi `transaction_mode=IMMEDIATE` melalui PDO pada PHP 8.4+. Service `Transaksi` mempertahankan commit/rollback Laravel dan menjalankan retry transaksi penuh. Uji konkurensi menggunakan dua proses terhadap file SQLite yang sama.
+
 Untuk PostgreSQL, kunci baris anggota kemudian eksemplar dengan urutan konsisten. Blokir/arsip anggota mengambil lock anggota yang sama. Check-in dan perubahan kondisi mengambil lock yang sesuai. Kebijakan dibaca sebagai satu snapshot dalam transaksi. Perubahan akun dan guard admin terakhir juga memerlukan serialisasi agar dua admin tidak menonaktifkan satu sama lain hingga tidak ada admin aktif.
 
 Status pinjaman aktif dihitung dari `dikembalikan_pada_utc IS NULL`. Status terlambat dihitung dari tanggal WIB. Status anggota dihitung dengan prioritas arsip, blokir, kedaluwarsa, aktif. Ketersediaan judul dihitung dari eksemplar Tersedia.

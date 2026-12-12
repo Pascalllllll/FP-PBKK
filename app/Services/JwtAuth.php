@@ -10,7 +10,6 @@ use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -31,7 +30,7 @@ class JwtAuth
 
     public function login(string $username, string $password): string
     {
-        return DB::transaction(function () use ($username, $password) {
+        return Transaksi::jalankan(function () use ($username, $password) {
             $user = User::where('nama_pengguna_normal', Normalisasi::identitas($username))->lockForUpdate()->first();
             if (! $user || ! $user->aktif || ! Hash::check($password, $user->password)) {
                 throw ValidationException::withMessages(['nama_pengguna' => 'Nama pengguna atau kata sandi salah.']);
@@ -51,7 +50,7 @@ class JwtAuth
             $user->forceFill(['terakhir_masuk_utc' => $now])->save();
 
             return $token;
-        }, 3);
+        });
     }
 
     public function user(Request $request): ?User
