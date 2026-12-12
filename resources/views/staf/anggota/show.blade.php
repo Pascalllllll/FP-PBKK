@@ -9,7 +9,7 @@
     $riwayatAwal = $riwayatUrut->take(10);
     $riwayatLain = $riwayatUrut->slice(10);
     $isian = fn (string $kolom) => $galatUbah->any() ? old($kolom) : $anggota->{$kolom};
-    $hariIni = \App\Support\DataContoh::hariIni();
+    $hariIni = \App\Support\DataPerpustakaan::hariIni();
 @endphp
 
 <x-layout.staf :judul="$anggota->nama.' | Anggota'" aktif="anggota">

@@ -2,7 +2,7 @@
     $galatTambah = $errors->tambahStaf;
     $galatSandi = $errors->resetSandi;
     $akunSandi = old('nama_pengguna');
-    $akunSaya = session('akun_demo');
+    $akunSaya = request()->user()?->nama_pengguna;
 @endphp
 
 <x-pengaturan.kerangka aktif="staf" judul="Akun staf">
@@ -47,7 +47,7 @@
                                 <x-status-pil>Nonaktif</x-status-pil>
                             @endif
                         </td>
-                        <td class="text-[13px] whitespace-nowrap text-sekunder">{{ $akun->terakhir_masuk->translatedFormat('j M Y, H.i') }}</td>
+                        <td class="text-[13px] whitespace-nowrap text-sekunder">{{ $akun->terakhir_masuk?->translatedFormat('j M Y, H.i') ?? 'Belum pernah masuk' }}</td>
                         <td class="text-right whitespace-nowrap">
                             <x-tombol varian="hantu" ukuran="sm" data-dialog-buka="reset-sandi" :data-isi-nama="$akun->nama" :data-isi-pengguna="$akun->nama_pengguna" :data-aksi="route('staf.pengaturan.staf.sandi', $akun->nama_pengguna)">Reset kata sandi<span class="sr-only"> {{ $akun->nama }}</span></x-tombol>
                             @if ($adminTerakhir)
@@ -98,7 +98,7 @@
     </x-dialog>
 
     <x-dialog id="reset-sandi" judul="Reset kata sandi" lebar="sm" :buka="$galatSandi->any()">
-        <p class="text-sm leading-relaxed text-sekunder">Kata sandi lama <span data-isi="nama" class="font-medium text-utama">{{ $akunSandi ? \App\Support\DataContoh::akun($akunSandi)?->nama : '' }}</span> langsung tidak berlaku dan sesinya diakhiri.</p>
+        <p class="text-sm leading-relaxed text-sekunder">Kata sandi lama <span data-isi="nama" class="font-medium text-utama">{{ $akunSandi ? \App\Support\DataPerpustakaan::akun($akunSandi)?->nama : '' }}</span> langsung tidak berlaku dan sesinya diakhiri.</p>
         <form method="POST" action="{{ $akunSandi ? route('staf.pengaturan.staf.sandi', $akunSandi) : route('staf.pengaturan.staf') }}" data-aksi-dinamis data-periksa novalidate class="mt-5 space-y-5">
             @csrf
             <input type="hidden" name="nama_pengguna" value="{{ $akunSandi }}" data-isi="pengguna">

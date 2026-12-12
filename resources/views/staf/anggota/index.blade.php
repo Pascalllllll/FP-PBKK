@@ -10,7 +10,7 @@
     $adaSaringan = $q !== '' || $status !== '';
     $ringkasan = $hasil->total() > 0 ? $hasil->total().' anggota ditemukan' : 'Tidak ada anggota yang cocok';
     $galatTambah = $errors->tambahAnggota;
-    $hariIni = \App\Support\DataContoh::hariIni();
+    $hariIni = \App\Support\DataPerpustakaan::hariIni();
 @endphp
 
 <x-layout.staf judul="Anggota" aktif="anggota">

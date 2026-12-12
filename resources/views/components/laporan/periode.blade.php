@@ -1,7 +1,7 @@
 @props(['dari', 'sampai', 'galat', 'rute'])
 
 @php
-    $hariIni = \App\Support\DataContoh::hariIni();
+    $hariIni = \App\Support\DataPerpustakaan::hariIni();
     $bulanLalu = $hariIni->subMonthNoOverflow();
     $pilihan = [
         'Bulan ini' => [$hariIni->startOfMonth(), $hariIni->startOfDay()],

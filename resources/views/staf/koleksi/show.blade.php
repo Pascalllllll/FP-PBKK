@@ -233,7 +233,7 @@
                         </x-pilihan>
                     </x-bidang>
                     <x-bidang label="Tahun terbit" untuk="uj-tahun" catatan="opsional" :galat="$galatUbah->first('tahun')">
-                        <x-masukan id="uj-tahun" name="tahun" type="number" inputmode="numeric" min="1500" :max="\App\Support\DataContoh::hariIni()->year" :value="$isian('tahun')" :galat="$galatUbah->first('tahun')" />
+                        <x-masukan id="uj-tahun" name="tahun" type="number" inputmode="numeric" min="1500" :max="\App\Support\DataPerpustakaan::hariIni()->year" :value="$isian('tahun')" :galat="$galatUbah->first('tahun')" />
                     </x-bidang>
                     <x-bidang label="Penerbit" untuk="uj-penerbit" catatan="opsional" :galat="$galatUbah->first('penerbit')">
                         <x-masukan id="uj-penerbit" name="penerbit" :value="$isian('penerbit')" :galat="$galatUbah->first('penerbit')" maxlength="150" />

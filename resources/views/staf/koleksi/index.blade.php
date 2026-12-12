@@ -162,7 +162,7 @@
                     </x-pilihan>
                 </x-bidang>
                 <x-bidang label="Tahun terbit" untuk="tj-tahun" catatan="opsional" :galat="$galatTambah->first('tahun')">
-                    <x-masukan id="tj-tahun" name="tahun" type="number" inputmode="numeric" min="1500" :max="\App\Support\DataContoh::hariIni()->year" :value="old('tahun')" :galat="$galatTambah->first('tahun')" />
+                    <x-masukan id="tj-tahun" name="tahun" type="number" inputmode="numeric" min="1500" :max="\App\Support\DataPerpustakaan::hariIni()->year" :value="old('tahun')" :galat="$galatTambah->first('tahun')" />
                 </x-bidang>
                 <x-bidang label="Penerbit" untuk="tj-penerbit" catatan="opsional" :galat="$galatTambah->first('penerbit')">
                     <x-masukan id="tj-penerbit" name="penerbit" :value="old('penerbit')" :galat="$galatTambah->first('penerbit')" maxlength="150" />

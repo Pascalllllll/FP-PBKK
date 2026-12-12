@@ -3,7 +3,7 @@
     $galatUbah = $errors->ubahKategori;
     $galatArsip = $errors->arsipKategori;
     $slugUbah = $galatUbah->any() ? old('slug') : null;
-    $kategoriArsip = $galatArsip->any() && old('slug') ? \App\Support\DataContoh::cariKategori(old('slug')) : null;
+    $kategoriArsip = $galatArsip->any() && old('slug') ? \App\Support\DataPerpustakaan::cariKategori(old('slug')) : null;
 @endphp
 
 <x-layout.staf judul="Kategori koleksi" aktif="koleksi">

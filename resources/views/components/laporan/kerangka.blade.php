@@ -1,7 +1,7 @@
 @props(['aktif', 'judul', 'ekspor', 'jumlah'])
 
 @php
-    $acuan = \App\Support\DataContoh::hariIni();
+    $acuan = \App\Support\DataPerpustakaan::hariIni();
 @endphp
 
 <x-layout.staf :judul="$judul.' | Laporan'" aktif="laporan">

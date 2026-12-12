@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Support\Normalisasi;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Eksemplar extends ModelPerpustakaan
 {
@@ -26,5 +27,10 @@ class Eksemplar extends ModelPerpustakaan
     public function pinjaman(): HasMany
     {
         return $this->hasMany(Pinjaman::class);
+    }
+
+    public function pinjamanAktif(): HasOne
+    {
+        return $this->hasOne(Pinjaman::class)->whereNull('dikembalikan_pada_utc');
     }
 }
