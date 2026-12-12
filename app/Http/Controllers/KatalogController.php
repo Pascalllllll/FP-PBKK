@@ -2,44 +2,49 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Kategori;
 use App\Support\DataPerpustakaan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Collection;
-use Illuminate\Support\Fluent;
 
 class KatalogController extends PerpustakaanController
 {
     public function index(Request $request)
     {
         $q = trim((string) $request->query('q', ''));
-        $semuaKategori = DataPerpustakaan::judulKatalog()->pluck('kategori')->unique()->sort()->values();
+        $semuaKategori = Kategori::whereHas('judul', fn ($query) => $query->whereNull('diarsipkan_pada_utc')
+            ->whereHas('eksemplar', fn ($copy) => $copy->where('status', '!=', 'diarsipkan')))->orderBy('nama')->pluck('nama');
         $kategori = collect(Arr::wrap($request->query('kategori', [])))->intersect($semuaKategori)->values();
         $tersedia = $request->boolean('tersedia');
         $urut = $request->query('urut') === 'terbaru' ? 'terbaru' : 'judul';
-        $cocok = DataPerpustakaan::judulKatalog()->filter(fn (Fluent $judul) => DataPerpustakaan::cocok($judul, $q))->when($tersedia, fn (Collection $daftar) => $daftar->where('tersedia', '>', 0));
-        $hasil = $cocok->when($kategori->isNotEmpty(), fn (Collection $daftar) => $daftar->whereIn('kategori', $kategori->all()))->sortBy($urut === 'terbaru' ? [['tahun', 'desc'], ['id', 'asc']] : [['judul', 'asc'], ['id', 'asc']])->values();
+        $cocok = DataPerpustakaan::cariJudulQuery(DataPerpustakaan::katalogQuery(), $q);
+        if ($tersedia) {
+            $cocok->whereHas('eksemplar', fn ($query) => $query->where('status', 'tersedia'));
+        }
+        $counts = (clone $cocok)->selectRaw('kategori_id, count(*) as jumlah')->groupBy('kategori_id')->pluck('jumlah', 'kategori_id');
+        $categoryIds = Kategori::pluck('id', 'nama');
+        $hasil = clone $cocok;
+        if ($kategori->isNotEmpty()) {
+            $hasil->whereHas('kategori', fn ($query) => $query->whereIn('nama', $kategori));
+        }
+        $hasil->orderBy($urut === 'terbaru' ? 'tahun' : 'judul', $urut === 'terbaru' ? 'desc' : 'asc')->orderBy('id');
+        $pagina = $hasil->paginate(20, ['*'], 'halaman')->withQueryString()->through(fn ($title) => DataPerpustakaan::judulDto($title));
 
         return view('katalog.index', [
-            'hasil' => $this->halaman($hasil, $request, 20),
-            'q' => $q,
-            'kategoriDipilih' => $kategori->all(),
-            'hanyaTersedia' => $tersedia,
-            'urut' => $urut,
-            'jumlahKategori' => $semuaKategori->mapWithKeys(fn (string $nama) => [
-                $nama => $cocok->where('kategori', $nama)->count(),
-            ]),
-            'totalJudul' => DataPerpustakaan::judulKatalog()->count(),
+            'hasil' => $pagina, 'q' => $q, 'kategoriDipilih' => $kategori->all(), 'hanyaTersedia' => $tersedia, 'urut' => $urut,
+            'jumlahKategori' => $semuaKategori->mapWithKeys(fn ($name) => [$name => (int) ($counts[$categoryIds[$name]] ?? 0)]),
+            'totalJudul' => DataPerpustakaan::katalogQuery()->count(),
         ]);
     }
 
     public function show(string $slug)
     {
-        $judul = DataPerpustakaan::judulKatalog()->firstWhere('slug', $slug) ?? abort(404);
+        $title = DataPerpustakaan::katalogQuery()->where('slug', $slug)->firstOrFail();
+        $related = DataPerpustakaan::katalogQuery()->where('penulis', $title->penulis)->whereKeyNot($title->id)->orderBy('id')->limit(4)->get();
 
         return view('katalog.show', [
-            'judul' => $judul,
-            'lainnya' => DataPerpustakaan::judulKatalog()->where('penulis', $judul->penulis)->where('slug', '!=', $slug)->take(4)->values(),
+            'judul' => DataPerpustakaan::judulDto($title),
+            'lainnya' => $related->map(fn ($item) => DataPerpustakaan::judulDto($item)),
         ]);
     }
 }

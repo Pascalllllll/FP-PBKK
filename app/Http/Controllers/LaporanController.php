@@ -6,6 +6,7 @@ use App\Support\DataPerpustakaan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Fluent;
+use Illuminate\Validation\ValidationException;
 
 class LaporanController extends PerpustakaanController
 {
@@ -68,7 +69,10 @@ class LaporanController extends PerpustakaanController
                 $p->terlambat,
             ]));
         }
-        [$dari, $sampai] = $this->rentang($request);
+        [$dari, $sampai, $galat] = $this->rentang($request);
+        if ($galat->isNotEmpty()) {
+            throw ValidationException::withMessages($galat->messages());
+        }
         $periode = $dari->toDateString().'-sampai-'.$sampai->toDateString();
         if ($jenis === 'sirkulasi') {
             return $this->csv("rekap-sirkulasi-{$periode}.csv", ['Tanggal', 'Eksemplar dipinjam', 'Eksemplar kembali', 'Pengembalian terlambat'], DataPerpustakaan::rekapSirkulasi($dari, $sampai)->map(fn (Fluent $b) => [$b->tanggal->toDateString(), $b->dipinjam, $b->kembali, $b->terlambat]));

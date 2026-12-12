@@ -64,6 +64,7 @@ erDiagram
         string penerbit
         integer tahun
         text deskripsi
+        text teks_pencarian
         datetime diarsipkan_pada_utc
         string alasan_arsip
         datetime created_at
@@ -89,6 +90,7 @@ erDiagram
         string nama
         string email
         string telepon
+        string nama_pencarian
         date berlaku_sampai
         datetime diblokir_pada_utc
         string alasan_blokir

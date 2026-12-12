@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Support\Normalisasi;
 use App\Support\Waktu;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 class Anggota extends ModelPerpustakaan
 {
@@ -17,6 +18,9 @@ class Anggota extends ModelPerpustakaan
 
     protected static function booted(): void
     {
+        static::saving(function (self $anggota) {
+            $anggota->nama_pencarian = Str::lower(Str::ascii($anggota->nama));
+        });
         static::creating(function (self $anggota) {
             $anggota->nomor = trim($anggota->nomor);
             $anggota->nomor_normal = Normalisasi::identitas($anggota->nomor);

@@ -87,6 +87,32 @@ class DataPerpustakaan
         return Judul::with(['kategori', 'eksemplar.pinjamanAktif.anggota', 'eksemplar.pinjamanAktif.petugasPinjam']);
     }
 
+    public static function katalogQuery(): Builder
+    {
+        return self::queryJudul()->whereNull('diarsipkan_pada_utc')
+            ->whereHas('eksemplar', fn ($q) => $q->where('status', '!=', 'diarsipkan'));
+    }
+
+    public static function cariJudulQuery(Builder $builder, string $query): Builder
+    {
+        $query = trim($query);
+        $isbn = self::rapikanIsbn($query);
+        if ($query === '') {
+            return $builder;
+        }
+
+        return $builder->where(function ($search) use ($query, $isbn) {
+            $search->where(function ($words) use ($query) {
+                foreach (preg_split('/\s+/', Str::lower(Str::ascii($query))) as $word) {
+                    $words->whereRaw('instr(teks_pencarian, ?) > 0', [$word]);
+                }
+            });
+            if (preg_match('/^[0-9X]{4,}$/', $isbn)) {
+                $search->orWhereRaw('instr(isbn_normal, ?) > 0', [$isbn]);
+            }
+        });
+    }
+
     public static function judulDto(Judul $title): Fluent
     {
         $copies = $title->eksemplar->map(fn ($copy) => self::eksemplarDto($copy, $title));
@@ -131,7 +157,7 @@ class DataPerpustakaan
 
     public static function judulKatalog(): Collection
     {
-        return self::queryJudul()->whereNull('diarsipkan_pada_utc')->whereHas('eksemplar', fn ($q) => $q->where('status', '!=', 'diarsipkan'))
+        return self::katalogQuery()
             ->get()->map(fn ($title) => self::judulDto($title));
     }
 
@@ -191,7 +217,7 @@ class DataPerpustakaan
             return collect();
         }
 
-        return self::semuaJudul()->filter(fn ($title) => self::cocok($title, $query))
+        return self::cariJudulQuery(self::queryJudul(), $query)->limit(30)->get()->map(fn ($title) => self::judulDto($title))
             ->flatMap(fn ($title) => $title->eksemplar->where('status', '!=', 'diarsipkan'))->values();
     }
 
@@ -275,7 +301,7 @@ class DataPerpustakaan
             return collect();
         }
 
-        return self::queryAnggota()->whereRaw('LOWER(nama) LIKE ?', ['%'.Str::lower(trim($query)).'%'])->limit(30)->get()
+        return self::queryAnggota()->whereRaw('instr(nama_pencarian, ?) > 0', [Str::lower(Str::ascii(trim($query)))])->limit(30)->get()
             ->map(fn ($member) => self::anggotaDto($member));
     }
 
@@ -289,12 +315,17 @@ class DataPerpustakaan
         };
     }
 
-    public static function aktivitasHariIni(): Collection
+    public static function aktivitasHariIni(?int $limit = null): Collection
     {
         $start = Waktu::hariIni()->utc();
         $end = $start->addDay();
-        $loans = self::queryPinjaman()->where(fn ($q) => $q->whereBetween('dipinjam_pada_utc', [$start, $end])
-            ->orWhereBetween('dikembalikan_pada_utc', [$start, $end]))->get()->map(fn ($loan) => self::pinjamanDto($loan));
+        $query = self::queryPinjaman()->where(fn ($q) => $q->where(fn ($event) => $event->where('dipinjam_pada_utc', '>=', $start)->where('dipinjam_pada_utc', '<', $end))
+            ->orWhere(fn ($event) => $event->where('dikembalikan_pada_utc', '>=', $start)->where('dikembalikan_pada_utc', '<', $end)))
+            ->orderByRaw('CASE WHEN dikembalikan_pada_utc > dipinjam_pada_utc THEN dikembalikan_pada_utc ELSE dipinjam_pada_utc END DESC');
+        if ($limit !== null) {
+            $query->limit($limit);
+        }
+        $loans = $query->get()->map(fn ($loan) => self::pinjamanDto($loan));
         $borrowed = $loans->filter(fn ($loan) => $loan->dipinjam->isSameDay(self::hariIni()))
             ->map(fn ($loan) => new Fluent(['waktu' => $loan->dipinjam, 'jenis' => 'dipinjam', 'pinjaman' => $loan]));
         $returned = $loans->filter(fn ($loan) => $loan->dikembalikan?->isSameDay(self::hariIni()))
@@ -355,11 +386,25 @@ class DataPerpustakaan
 
     public static function audit(): Collection
     {
-        return Audit::with('aktor')->orderByDesc('terjadi_pada_utc')->orderByDesc('id')->get()->map(fn ($audit) => new Fluent([
+        return self::auditQuery()->get()->map(fn ($audit) => self::auditDto($audit));
+    }
+
+    public static function auditQuery(): Builder
+    {
+        return Audit::with('aktor')->orderByDesc('terjadi_pada_utc')->orderByDesc('id');
+    }
+
+    public static function auditDto(Audit $audit): Fluent
+    {
+        $before = $audit->sebelum ?? [];
+        $changes = collect($audit->sesudah ?? [])->except('id')->filter(fn ($value, $key) => ($before[$key] ?? null) !== $value)
+            ->map(fn ($value, $key) => Str::headline($key).' '.(string) ($before[$key] ?? 'kosong').' → '.(string) ($value ?? 'kosong'));
+
+        return new Fluent([
             'waktu' => self::lokal($audit->terjadi_pada_utc), 'aktor' => $audit->aktor->name,
-            'jenis' => $audit->jenis_aksi, 'tindakan' => Str::headline($audit->objek_tipe),
+            'jenis' => $audit->jenis_aksi, 'tindakan' => Str::before($audit->alasan ?? '', '. ') ?: Str::headline($audit->objek_tipe),
             'objek' => $audit->objek_tipe.' #'.$audit->objek_id,
-            'ringkasan' => $audit->alasan ?: json_encode(['sebelum' => $audit->sebelum, 'sesudah' => $audit->sesudah], JSON_UNESCAPED_UNICODE),
-        ]));
+            'ringkasan' => implode(' · ', array_filter([$audit->alasan, $changes->implode(' · ')])),
+        ]);
     }
 }

@@ -15,6 +15,7 @@ class Judul extends ModelPerpustakaan
     {
         static::saving(function (self $judul) {
             $judul->isbn_normal = Normalisasi::isbn($judul->isbn);
+            $judul->teks_pencarian = Str::lower(Str::ascii(implode(' ', [$judul->judul, $judul->penulis, $judul->penerbit, $judul->isbn])));
             $judul->slug ??= Str::slug($judul->judul).'-'.Str::lower(Str::random(8));
         });
     }

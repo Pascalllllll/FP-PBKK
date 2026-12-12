@@ -7,6 +7,8 @@
         'kondisi' => 'Kondisi eksemplar',
         'arsip' => 'Arsip',
         'ekspor' => 'Ekspor laporan',
+        'koleksi' => 'Data koleksi',
+        'anggota' => 'Data anggota',
     ];
 @endphp
 
@@ -14,9 +16,33 @@
     <div class="mb-4 space-y-2">
         <nav aria-label="Saring jenis catatan" class="-mx-1 flex flex-wrap gap-1 px-1">
             @foreach ($daftarJenis as $nilai => $label)
-                <x-item-subnav :href="route('staf.pengaturan.audit', array_filter(['jenis' => $nilai]))" :aktif="$jenis === $nilai">{{ $label }}</x-item-subnav>
+                <x-item-subnav :href="route('staf.pengaturan.audit', array_filter([...request()->except('halaman'), 'jenis' => $nilai]))" :aktif="$jenis === $nilai">{{ $label }}</x-item-subnav>
             @endforeach
         </nav>
+        <form method="GET" action="{{ route('staf.pengaturan.audit') }}" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            <input type="hidden" name="jenis" value="{{ $jenis }}">
+            <x-bidang label="Pelaku" untuk="audit-aktor">
+                <x-pilihan id="audit-aktor" name="aktor">
+                    <option value="">Semua pelaku</option>
+                    @foreach ($daftarAktor as $akun)
+                        <option value="{{ $akun->id }}" @selected(($filters['aktor'] ?? '') == $akun->id)>{{ $akun->name }}</option>
+                    @endforeach
+                </x-pilihan>
+            </x-bidang>
+            <x-bidang label="Tipe atau ID objek" untuk="audit-objek">
+                <x-masukan id="audit-objek" name="objek" :value="$filters['objek'] ?? ''" placeholder="Contoh anggota atau 12" />
+            </x-bidang>
+            <x-bidang label="Dari tanggal" untuk="audit-dari">
+                <x-masukan type="date" id="audit-dari" name="dari" :value="$filters['dari'] ?? ''" />
+            </x-bidang>
+            <x-bidang label="Sampai tanggal" untuk="audit-sampai">
+                <x-masukan type="date" id="audit-sampai" name="sampai" :value="$filters['sampai'] ?? ''" />
+            </x-bidang>
+            <div class="flex items-end gap-2">
+                <x-tombol type="submit">Terapkan</x-tombol>
+                <x-tombol varian="sekunder" :href="route('staf.pengaturan.audit')">Reset</x-tombol>
+            </div>
+        </form>
         <p class="text-xs text-sekunder">Catatan hanya bisa dibaca. Tidak ada yang bisa mengubah atau menghapusnya dari panel.</p>
     </div>
 

@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Audit;
+use App\Services\MutasiPerpustakaan;
 use App\Support\DataPerpustakaan;
+use App\Support\Waktu;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -10,6 +13,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Fluent;
 use Illuminate\Support\MessageBag;
+use Illuminate\Support\Str;
 
 class PerpustakaanController extends Controller
 {
@@ -24,9 +28,9 @@ class PerpustakaanController extends Controller
     protected function rentang(Request $request): array
     {
         $hariIni = DataPerpustakaan::hariIni();
-        $bawaan = ['dari' => $hariIni->startOfMonth(), 'sampai' => $hariIni->startOfDay()];
+        $bawaan = ['dari' => $hariIni->startOfMonth(), 'sampai' => $hariIni->endOfMonth()->startOfDay()];
         $galat = new MessageBag;
-        $baca = function (string $kunci) use ($request, $hariIni, $galat, $bawaan): CarbonImmutable {
+        $baca = function (string $kunci) use ($request, $galat, $bawaan): CarbonImmutable {
             $nilai = $request->query($kunci);
             if ($nilai === null || $nilai === '') {
                 return $bawaan[$kunci];
@@ -37,11 +41,6 @@ class PerpustakaanController extends Controller
                 return $bawaan[$kunci];
             }
             $tanggal = DataPerpustakaan::tanggal($nilai);
-            if ($tanggal->gt($hariIni)) {
-                $galat->add($kunci, 'Tanggal tidak boleh melewati hari ini.');
-
-                return $bawaan[$kunci];
-            }
 
             return $tanggal;
         };
@@ -49,9 +48,6 @@ class PerpustakaanController extends Controller
         $sampai = $baca('sampai');
         if ($galat->isEmpty() && $dari->gt($sampai)) {
             $galat->add('sampai', 'Tanggal akhir harus sama dengan atau setelah tanggal awal.');
-        }
-        if ($galat->isEmpty() && $dari->diffInDays($sampai) > 365) {
-            $galat->add('sampai', 'Rentang paling panjang satu tahun.');
         }
 
         return $galat->isEmpty() ? [$dari, $sampai, $galat] : [$bawaan['dari'], $bawaan['sampai'], $galat];
@@ -84,11 +80,22 @@ class PerpustakaanController extends Controller
 
     protected function csv(string $berkas, array $kepala, Collection $baris)
     {
+        app(MutasiPerpustakaan::class)->jalankan(request()->user(), false, function ($actor) use ($baris) {
+            Audit::create([
+                'aktor_id' => $actor->id, 'jenis_aksi' => 'ekspor', 'objek_tipe' => 'laporan',
+                'objek_id' => request()->route('jenis'), 'sebelum' => null,
+                'sesudah' => ['jumlah_baris' => $baris->count(), ...request()->only('dari', 'sampai')],
+                'alasan' => 'Ekspor laporan '.request()->route('jenis'),
+                'request_id' => request()->attributes->get('request_id', (string) Str::uuid()),
+                'terjadi_pada_utc' => Waktu::sekarang(),
+            ]);
+        });
+
         return response()->streamDownload(function () use ($kepala, $baris) {
             $keluaran = fopen('php://output', 'w');
             fwrite($keluaran, '﻿');
             foreach ($baris->prepend($kepala) as $kolom) {
-                fputcsv($keluaran, array_map(fn ($nilai) => is_string($nilai) && preg_match('/^[=+\-@\t\r]/', $nilai) ? "'".$nilai : $nilai, $kolom), escape: '');
+                fputcsv($keluaran, array_map(fn ($nilai) => is_string($nilai) && preg_match('/^[=+\-@\t\r\n]|^\s+[=+\-@]/u', $nilai) ? "'".$nilai : $nilai, $kolom), escape: '');
             }
             fclose($keluaran);
         }, $berkas, ['Content-Type' => 'text/csv; charset=UTF-8']);

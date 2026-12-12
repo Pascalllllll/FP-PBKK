@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use App\Services\MutasiPerpustakaan;
 use App\Support\DataPerpustakaan;
+use App\Support\Waktu;
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 
 class PengaturanController extends PerpustakaanController
@@ -104,18 +105,32 @@ class PengaturanController extends PerpustakaanController
 
     public function audit(Request $request)
     {
-        $jenis = in_array($request->query('jenis'), [
-            'kebijakan',
-            'akun',
-            'blokir',
-            'kondisi',
-            'arsip',
-            'ekspor',
-        ], true) ? $request->query('jenis') : '';
+        $filters = $request->validate([
+            'jenis' => ['nullable', Rule::in(['kebijakan', 'akun', 'blokir', 'kondisi', 'arsip', 'ekspor', 'koleksi', 'anggota'])],
+            'aktor' => ['nullable', 'integer'], 'objek' => ['nullable', 'string', 'max:100'],
+            'dari' => ['nullable', 'date_format:Y-m-d'], 'sampai' => ['nullable', 'date_format:Y-m-d'],
+        ]);
+        $query = DataPerpustakaan::auditQuery();
+        if (! empty($filters['jenis'])) {
+            $query->where('jenis_aksi', $filters['jenis']);
+        }
+        if (! empty($filters['aktor'])) {
+            $query->where('aktor_id', $filters['aktor']);
+        }
+        if (! empty($filters['objek'])) {
+            $query->where(fn ($objects) => $objects->where('objek_tipe', $filters['objek'])->orWhere('objek_id', $filters['objek']));
+        }
+        if (! empty($filters['dari'])) {
+            $query->where('terjadi_pada_utc', '>=', Waktu::lokal($filters['dari'])->startOfDay()->utc());
+        }
+        if (! empty($filters['sampai'])) {
+            $query->where('terjadi_pada_utc', '<', Waktu::lokal($filters['sampai'])->startOfDay()->addDay()->utc());
+        }
 
         return view('staf.pengaturan.audit', [
-            'jenis' => $jenis,
-            'catatan' => $this->halaman(DataPerpustakaan::audit()->when($jenis !== '', fn (Collection $daftar) => $daftar->where('jenis', $jenis))->values(), $request, 10),
+            'jenis' => $filters['jenis'] ?? '', 'filters' => $filters,
+            'daftarAktor' => User::orderBy('name')->get(['id', 'name']),
+            'catatan' => $query->paginate(10, ['*'], 'halaman')->withQueryString()->through(fn ($audit) => DataPerpustakaan::auditDto($audit)),
         ]);
     }
 }

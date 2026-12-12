@@ -10,7 +10,7 @@
 @endphp
 
 <x-layout.staf judul="Dashboard" aktif="dashboard">
-    <x-kepala-halaman :judul="'Selamat '.$salam.', '.$namaDepan" :sub="$hariIni->translatedFormat('l, j F Y')">
+    <x-kepala-halaman :judul="'Selamat '.$salam.', '.$namaDepan" :sub="$hariIni->translatedFormat('l, j F Y').' · Dashboard '.($dashboardAdmin ? 'Admin' : 'Petugas')">
         <x-slot:aksi>
             <x-tombol :href="route('staf.peminjaman')">Catat peminjaman</x-tombol>
             <x-tombol varian="sekunder" :href="route('staf.pengembalian')">Catat pengembalian</x-tombol>
@@ -151,4 +151,21 @@
             </x-panel>
         </div>
     </div>
+    @if ($dashboardAdmin)
+        <div class="mt-6">
+            <x-panel judul="Audit terbaru">
+                <x-slot:aksi>
+                    <a href="{{ route('staf.pengaturan.audit') }}" class="tautan area-sentuh rounded-[2px]">Buka seluruh audit</a>
+                </x-slot:aksi>
+                @forelse ($auditTerbaru as $catatan)
+                    <div class="border-b border-garis-lembut px-5 py-3 last:border-b-0">
+                        <p class="text-sm font-medium text-utama">{{ $catatan->tindakan }} <span class="font-normal text-sekunder">oleh {{ $catatan->aktor }}</span></p>
+                        <p class="mt-1 text-xs text-sekunder">{{ $catatan->waktu->translatedFormat('j M Y, H.i') }} WIB · {{ $catatan->objek }}</p>
+                    </div>
+                @empty
+                    <p class="px-5 py-6 text-sm text-sekunder">Belum ada perubahan administratif yang dicatat.</p>
+                @endforelse
+            </x-panel>
+        </div>
+    @endif
 </x-layout.staf>

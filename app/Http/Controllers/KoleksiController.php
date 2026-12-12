@@ -7,8 +7,6 @@ use App\Models\Judul;
 use App\Services\MutasiPerpustakaan;
 use App\Support\DataPerpustakaan;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
-use Illuminate\Support\Fluent;
 
 class KoleksiController extends PerpustakaanController
 {
@@ -16,29 +14,24 @@ class KoleksiController extends PerpustakaanController
     {
         $q = trim((string) $request->query('q', ''));
         $kategori = DataPerpustakaan::kategori()->pluck('nama')->contains($request->query('kategori')) ? $request->query('kategori') : '';
-        $status = in_array($request->query('status'), [
-            'tersedia',
-            'habis',
-            'bermasalah',
-            'kosong',
-            'diarsipkan',
-        ], true) ? $request->query('status') : '';
-        $hasil = DataPerpustakaan::semuaJudul()->filter(fn (Fluent $judul) => DataPerpustakaan::cocok($judul, $q))->when($kategori !== '', fn (Collection $daftar) => $daftar->where('kategori', $kategori))->filter(fn (Fluent $judul) => match ($status) {
-            'tersedia' => ! $judul->diarsipkan && $judul->tersedia > 0,
-            'habis' => ! $judul->diarsipkan && $judul->jumlah_eksemplar > 0 && $judul->tersedia === 0,
-            'bermasalah' => $judul->tidak_layak > 0,
-            'kosong' => ! $judul->diarsipkan && $judul->jumlah_eksemplar === 0,
-            'diarsipkan' => $judul->diarsipkan,
-            default => ! $judul->diarsipkan,
-        })->sortBy([['judul', 'asc'], ['id', 'asc']])->values();
+        $status = in_array($request->query('status'), ['tersedia', 'habis', 'bermasalah', 'kosong', 'diarsipkan'], true) ? $request->query('status') : '';
+        $hasil = DataPerpustakaan::cariJudulQuery(DataPerpustakaan::queryJudul(), $q);
+        if ($kategori !== '') {
+            $hasil->whereHas('kategori', fn ($query) => $query->where('nama', $kategori));
+        }
+        match ($status) {
+            'tersedia' => $hasil->whereNull('diarsipkan_pada_utc')->whereHas('eksemplar', fn ($query) => $query->where('status', 'tersedia')),
+            'habis' => $hasil->whereNull('diarsipkan_pada_utc')->whereHas('eksemplar', fn ($query) => $query->where('status', '!=', 'diarsipkan'))->whereDoesntHave('eksemplar', fn ($query) => $query->where('status', 'tersedia')),
+            'bermasalah' => $hasil->whereHas('eksemplar', fn ($query) => $query->whereIn('status', ['rusak', 'hilang'])),
+            'kosong' => $hasil->whereNull('diarsipkan_pada_utc')->whereDoesntHave('eksemplar', fn ($query) => $query->where('status', '!=', 'diarsipkan')),
+            'diarsipkan' => $hasil->whereNotNull('diarsipkan_pada_utc'),
+            default => $hasil->whereNull('diarsipkan_pada_utc'),
+        };
+        $pagina = $hasil->orderBy('judul')->orderBy('id')->paginate(10, ['*'], 'halaman')->withQueryString()->through(fn ($title) => DataPerpustakaan::judulDto($title));
 
         return view('staf.koleksi.index', [
-            'hasil' => $this->halaman($hasil, $request, 10),
-            'q' => $q,
-            'kategori' => $kategori,
-            'status' => $status,
-            'daftarKategori' => DataPerpustakaan::kategori()->sortBy('nama')->values(),
-            'kategoriAktif' => DataPerpustakaan::kategoriAktif(),
+            'hasil' => $pagina, 'q' => $q, 'kategori' => $kategori, 'status' => $status,
+            'daftarKategori' => DataPerpustakaan::kategori()->sortBy('nama')->values(), 'kategoriAktif' => DataPerpustakaan::kategoriAktif(),
         ]);
     }
 
@@ -71,7 +64,7 @@ class KoleksiController extends PerpustakaanController
 
         return view('staf.koleksi.show', [
             'judul' => $judul,
-            'riwayat' => DataPerpustakaan::pinjaman()->where('slug', $slug)->values(),
+            'riwayat' => DataPerpustakaan::queryPinjaman()->whereHas('eksemplar.judul', fn ($query) => $query->where('slug', $slug))->orderByDesc('dipinjam_pada_utc')->get()->map(fn ($loan) => DataPerpustakaan::pinjamanDto($loan)),
             'kategoriAktif' => DataPerpustakaan::kategoriAktif(),
         ]);
     }
