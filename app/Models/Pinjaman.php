@@ -2,11 +2,17 @@
 
 namespace App\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Pinjaman extends ModelPerpustakaan
 {
     protected $table = 'pinjaman';
+
+    public function setJatuhTempoAttribute(mixed $value): void
+    {
+        $this->attributes['jatuh_tempo'] = CarbonImmutable::parse($value)->toDateString();
+    }
 
     protected function casts(): array
     {

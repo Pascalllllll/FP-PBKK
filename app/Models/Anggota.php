@@ -4,12 +4,18 @@ namespace App\Models;
 
 use App\Support\Normalisasi;
 use App\Support\Waktu;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
 class Anggota extends ModelPerpustakaan
 {
     protected $table = 'anggota';
+
+    public function setBerlakuSampaiAttribute(mixed $value): void
+    {
+        $this->attributes['berlaku_sampai'] = CarbonImmutable::parse($value)->toDateString();
+    }
 
     protected function casts(): array
     {

@@ -61,6 +61,10 @@ class SirkulasiTest extends TestCase
         $this->assertSame('dipinjam', $loan->eksemplar->status);
         $this->assertSame(3, DataPerpustakaan::cariJudul($this->title->slug)->tersedia);
         $this->get('/staf/peminjaman?anggota=001')->assertOk()->assertSee('Anggota Uji');
+        $this->assertDatabaseHas('pinjaman', ['id' => $loan->id, 'jatuh_tempo' => '2026-12-16']);
+        $this->travelTo(CarbonImmutable::parse('2026-12-15 10:00', 'Asia/Jakarta'));
+        $this->loginSebagai('rina.wulandari');
+        $this->get('/staf')->assertOk()->assertViewHas('jatuhTempoBesok', fn ($loans) => $loans->contains('id', $loan->id));
     }
 
     public function test_retries_replay_original_result_and_reject_changed_payload(): void
