@@ -1,0 +1,767 @@
+{
+    "judul": [
+        {
+            "slug": "bumi-manusia",
+            "judul": "Bumi Manusia",
+            "penulis": "Pramoedya Ananta Toer",
+            "kategori": "Sastra",
+            "penerbit": "Lentera Dipantara",
+            "tahun": 2005,
+            "edisi": "Cetakan kesepuluh",
+            "isbn": "979-97312-3-2",
+            "deskripsi": "Minke, pemuda pribumi yang bersekolah di HBS Surabaya, jatuh cinta pada Annelies, putri Nyai Ontosoroh. Novel pertama Tetralogi Buru ini menggambarkan benturan antara hukum kolonial dan martabat manusia di Hindia Belanda menjelang akhir abad ke-19.",
+            "eksemplar": [
+                {
+                    "kode": "BP-0101",
+                    "lokasi": "899.221 TOE"
+                },
+                {
+                    "kode": "BP-0102",
+                    "lokasi": "899.221 TOE"
+                },
+                {
+                    "kode": "BP-0103",
+                    "lokasi": "899.221 TOE"
+                },
+                {
+                    "kode": "BP-0104",
+                    "lokasi": "Meja perbaikan",
+                    "status": "rusak",
+                    "sejak": "2026-11-19",
+                    "catatan": "Halaman 120 sampai 136 lepas."
+                }
+            ]
+        },
+        {
+            "slug": "anak-semua-bangsa",
+            "judul": "Anak Semua Bangsa",
+            "penulis": "Pramoedya Ananta Toer",
+            "kategori": "Sastra",
+            "penerbit": "Lentera Dipantara",
+            "tahun": 2006,
+            "edisi": "Cetakan kedelapan",
+            "isbn": "979-97312-4-0",
+            "deskripsi": "Buku kedua Tetralogi Buru. Minke mulai menulis tentang bangsanya sendiri dan menyaksikan langsung penderitaan rakyat di bawah kolonialisme.",
+            "eksemplar": [
+                {
+                    "kode": "BP-0105",
+                    "lokasi": "899.221 TOE"
+                },
+                {
+                    "kode": "BP-0106",
+                    "lokasi": "899.221 TOE"
+                }
+            ]
+        },
+        {
+            "slug": "jejak-langkah",
+            "judul": "Jejak Langkah",
+            "penulis": "Pramoedya Ananta Toer",
+            "kategori": "Sastra",
+            "penerbit": "Lentera Dipantara",
+            "tahun": 2006,
+            "edisi": "Cetakan ketujuh",
+            "isbn": "979-97312-5-9",
+            "deskripsi": "Buku ketiga Tetralogi Buru. Minke mendirikan surat kabar dan organisasi untuk melawan kolonialisme lewat tulisan.",
+            "eksemplar": [
+                {
+                    "kode": "BP-0131",
+                    "lokasi": "Meja perbaikan",
+                    "status": "rusak",
+                    "sejak": "2026-10-28",
+                    "catatan": "Jilid lepas di bagian tengah."
+                },
+                {
+                    "kode": "BP-0132",
+                    "lokasi": "899.221 TOE"
+                }
+            ]
+        },
+        {
+            "slug": "rumah-kaca",
+            "judul": "Rumah Kaca",
+            "penulis": "Pramoedya Ananta Toer",
+            "kategori": "Sastra",
+            "penerbit": "Lentera Dipantara",
+            "tahun": 2006,
+            "edisi": "Cetakan ketujuh",
+            "isbn": "979-97312-6-7",
+            "deskripsi": "Buku terakhir Tetralogi Buru, dikisahkan dari sudut pandang Pangemanann, polisi kolonial yang mengawasi gerak Minke.",
+            "eksemplar": [
+                {
+                    "kode": "BP-0115",
+                    "lokasi": "899.221 TOE"
+                },
+                {
+                    "kode": "BP-0116",
+                    "lokasi": "899.221 TOE"
+                }
+            ]
+        },
+        {
+            "slug": "arus-balik",
+            "judul": "Arus Balik",
+            "penulis": "Pramoedya Ananta Toer",
+            "kategori": "Sastra",
+            "penerbit": "Lentera Dipantara",
+            "tahun": 2002,
+            "edisi": "Cetakan keempat",
+            "isbn": "979-97312-9-1",
+            "deskripsi": "Kisah Wiranggaleng di masa runtuhnya Majapahit, ketika kekuatan maritim Nusantara mulai terdesak oleh kedatangan Portugis.",
+            "eksemplar": [
+                {
+                    "kode": "BP-0121",
+                    "lokasi": "899.221 TOE"
+                }
+            ]
+        },
+        {
+            "slug": "gadis-pantai",
+            "judul": "Gadis Pantai",
+            "penulis": "Pramoedya Ananta Toer",
+            "kategori": "Sastra",
+            "penerbit": "Lentera Dipantara",
+            "tahun": 2003,
+            "edisi": "Cetakan ketiga",
+            "isbn": "979-97312-8-3",
+            "deskripsi": "Kisah gadis nelayan yang dinikahkan dengan seorang priyayi, potret feodalisme Jawa dari sudut pandang perempuan.",
+            "eksemplar": [
+                {
+                    "kode": "BP-0151",
+                    "lokasi": "Meja perbaikan",
+                    "status": "rusak",
+                    "sejak": "2026-12-02",
+                    "catatan": "Sampul sobek dan basah. Menunggu penggantian dari peminjam."
+                },
+                {
+                    "kode": "BP-0152",
+                    "lokasi": "899.221 TOE"
+                },
+                {
+                    "kode": "BP-0153",
+                    "lokasi": "899.221 TOE"
+                }
+            ]
+        },
+        {
+            "slug": "nyanyi-sunyi-seorang-bisu",
+            "judul": "Nyanyi Sunyi Seorang Bisu",
+            "penulis": "Pramoedya Ananta Toer",
+            "kategori": "Biografi",
+            "penerbit": "Lentera Dipantara",
+            "tahun": 2000,
+            "edisi": "Cetakan kedua",
+            "isbn": "979-97312-1-6",
+            "deskripsi": "Catatan Pramoedya selama menjadi tahanan politik di Pulau Buru.",
+            "eksemplar": [
+                {
+                    "kode": "BP-0141",
+                    "lokasi": "920 TOE"
+                }
+            ]
+        },
+        {
+            "slug": "laskar-pelangi",
+            "judul": "Laskar Pelangi",
+            "penulis": "Andrea Hirata",
+            "kategori": "Sastra",
+            "penerbit": "Bentang Pustaka",
+            "tahun": 2005,
+            "edisi": "Cetakan pertama",
+            "isbn": "979-3062-79-7",
+            "deskripsi": "Kisah sepuluh anak di sekolah Muhammadiyah di Belitung dan guru-guru yang memperjuangkan pendidikan mereka.",
+            "eksemplar": [
+                {
+                    "kode": "BP-0388",
+                    "lokasi": "899.221 HIR"
+                },
+                {
+                    "kode": "BP-0389",
+                    "lokasi": null,
+                    "status": "hilang",
+                    "sejak": "2026-11-25",
+                    "catatan": "Tidak ditemukan saat cek rak 25 Nov 2026."
+                },
+                {
+                    "kode": "BP-0390",
+                    "lokasi": "899.221 HIR"
+                }
+            ]
+        },
+        {
+            "slug": "sang-pemimpi",
+            "judul": "Sang Pemimpi",
+            "penulis": "Andrea Hirata",
+            "kategori": "Sastra",
+            "penerbit": "Bentang Pustaka",
+            "tahun": 2006,
+            "edisi": "Cetakan pertama",
+            "isbn": "979-3062-92-4",
+            "deskripsi": "Buku kedua tetralogi Laskar Pelangi. Ikal dan Arai bersekolah di SMA sambil bermimpi melanjutkan kuliah ke Prancis.",
+            "eksemplar": [
+                {
+                    "kode": "BP-0392",
+                    "lokasi": "899.221 HIR"
+                },
+                {
+                    "kode": "BP-0393",
+                    "lokasi": "899.221 HIR"
+                }
+            ]
+        },
+        {
+            "slug": "orang-orang-biasa",
+            "judul": "Orang-Orang Biasa",
+            "penulis": "Andrea Hirata",
+            "kategori": "Sastra",
+            "penerbit": "Bentang Pustaka",
+            "tahun": 2019,
+            "edisi": null,
+            "isbn": null,
+            "deskripsi": "Sepuluh sahabat dari kota kecil Belantik merencanakan perampokan bank demi biaya kuliah anak salah satu dari mereka.",
+            "eksemplar": []
+        },
+        {
+            "slug": "cantik-itu-luka",
+            "judul": "Cantik Itu Luka",
+            "penulis": "Eka Kurniawan",
+            "kategori": "Sastra",
+            "penerbit": "Gramedia Pustaka Utama",
+            "tahun": 2015,
+            "edisi": "Cetakan kedua",
+            "isbn": "978-602-03-1258-3",
+            "deskripsi": "Kisah Dewi Ayu dan keturunannya di kota Halimunda, membentang dari masa kolonial hingga sesudah 1965.",
+            "eksemplar": [
+                {
+                    "kode": "BP-0410",
+                    "lokasi": "899.221 KUR"
+                },
+                {
+                    "kode": "BP-0411",
+                    "lokasi": "899.221 KUR"
+                },
+                {
+                    "kode": "BP-0412",
+                    "lokasi": "899.221 KUR"
+                }
+            ]
+        },
+        {
+            "slug": "ronggeng-dukuh-paruk",
+            "judul": "Ronggeng Dukuh Paruk",
+            "penulis": "Ahmad Tohari",
+            "kategori": "Sastra",
+            "penerbit": "Gramedia Pustaka Utama",
+            "tahun": 2003,
+            "edisi": "Cetakan ketiga",
+            "isbn": "978-979-22-0196-1",
+            "deskripsi": "Kisah Srintil, ronggeng dari sebuah dukuh kecil di Banyumas, di tengah pergolakan 1965.",
+            "eksemplar": [
+                {
+                    "kode": "BP-0455",
+                    "lokasi": "899.221 TOH"
+                },
+                {
+                    "kode": "BP-0456",
+                    "lokasi": "899.221 TOH"
+                }
+            ]
+        },
+        {
+            "slug": "laut-bercerita",
+            "judul": "Laut Bercerita",
+            "penulis": "Leila S. Chudori",
+            "kategori": "Sastra",
+            "penerbit": "Kepustakaan Populer Gramedia",
+            "tahun": 2017,
+            "edisi": "Cetakan pertama",
+            "isbn": "978-602-424-694-5",
+            "deskripsi": "Kisah Biru Laut dan kawan-kawan aktivis yang dihilangkan menjelang 1998, serta keluarga yang terus menunggu mereka.",
+            "eksemplar": [
+                {
+                    "kode": "BP-0521",
+                    "lokasi": "899.221 CHU"
+                }
+            ]
+        },
+        {
+            "slug": "pulang",
+            "judul": "Pulang",
+            "penulis": "Leila S. Chudori",
+            "kategori": "Sastra",
+            "penerbit": "Kepustakaan Populer Gramedia",
+            "tahun": 2012,
+            "edisi": "Cetakan pertama",
+            "isbn": "978-979-91-0515-8",
+            "deskripsi": "Kisah eksil politik Indonesia di Paris sesudah 1965 dan putrinya yang datang ke Jakarta pada 1998.",
+            "eksemplar": [
+                {
+                    "kode": "BP-0207",
+                    "lokasi": "899.221 CHU"
+                },
+                {
+                    "kode": "BP-0208",
+                    "lokasi": "899.221 CHU"
+                }
+            ]
+        },
+        {
+            "slug": "negeri-5-menara",
+            "judul": "Negeri 5 Menara",
+            "penulis": "Ahmad Fuadi",
+            "kategori": "Sastra",
+            "penerbit": "Gramedia Pustaka Utama",
+            "tahun": 2009,
+            "edisi": "Cetakan pertama",
+            "isbn": "978-979-22-4861-6",
+            "deskripsi": "Kisah Alif dan sahabat-sahabatnya menempuh pendidikan di sebuah pondok pesantren di Jawa Timur.",
+            "eksemplar": [
+                {
+                    "kode": "BP-0377",
+                    "lokasi": "899.221 FUA"
+                }
+            ]
+        },
+        {
+            "slug": "dunia-sophie",
+            "judul": "Dunia Sophie",
+            "penulis": "Jostein Gaarder",
+            "kategori": "Filsafat",
+            "penerbit": "Mizan",
+            "tahun": 2014,
+            "edisi": "Edisi baru",
+            "isbn": "978-979-433-498-1",
+            "deskripsi": "Novel pengantar sejarah filsafat Barat, lewat surat-surat misterius yang diterima Sophie Amundsen.",
+            "eksemplar": [
+                {
+                    "kode": "BP-0640",
+                    "lokasi": "100 GAA"
+                }
+            ]
+        },
+        {
+            "slug": "filosofi-teras",
+            "judul": "Filosofi Teras",
+            "penulis": "Henry Manampiring",
+            "kategori": "Filsafat",
+            "penerbit": "Kompas",
+            "tahun": 2018,
+            "edisi": "Cetakan pertama",
+            "isbn": "978-602-412-518-9",
+            "deskripsi": "Pengantar filsafat Stoa untuk menghadapi emosi negatif dalam kehidupan sehari-hari.",
+            "eksemplar": [
+                {
+                    "kode": "BP-0633",
+                    "lokasi": "188 MAN"
+                },
+                {
+                    "kode": "BP-0634",
+                    "lokasi": "188 MAN"
+                }
+            ]
+        },
+        {
+            "slug": "sejarah-indonesia-modern",
+            "judul": "Sejarah Indonesia Modern 1200–2008",
+            "penulis": "M.C. Ricklefs",
+            "kategori": "Sejarah",
+            "penerbit": "Serambi",
+            "tahun": 2008,
+            "edisi": "Edisi revisi",
+            "isbn": "978-979-024-115-8",
+            "deskripsi": "Sejarah Indonesia sejak masuknya Islam hingga masa Reformasi.",
+            "eksemplar": [
+                {
+                    "kode": "BP-0718",
+                    "lokasi": "959.8 RIC"
+                },
+                {
+                    "kode": "BP-0719",
+                    "lokasi": "959.8 RIC"
+                }
+            ]
+        },
+        {
+            "slug": "atlas-nasional-indonesia",
+            "judul": "Atlas Nasional Indonesia",
+            "penulis": "Badan Informasi Geospasial",
+            "kategori": "Referensi",
+            "penerbit": "Badan Informasi Geospasial",
+            "tahun": 2008,
+            "edisi": "Jilid I",
+            "isbn": null,
+            "deskripsi": "Kumpulan peta tematik wilayah Indonesia.",
+            "diarsipkan_pada": "2026-11-28 14:10",
+            "eksemplar": [
+                {
+                    "kode": "BP-0901",
+                    "lokasi": "R 912 BAD",
+                    "status": "diarsipkan",
+                    "sejak": "2026-11-28",
+                    "catatan": "Jilid rusak berat dan tidak bisa diperbaiki."
+                },
+                {
+                    "kode": "BP-0902",
+                    "lokasi": "R 912 BAD",
+                    "status": "diarsipkan",
+                    "sejak": "2026-11-28",
+                    "catatan": "Halaman peta sobek, tidak layak dipakai."
+                }
+            ]
+        }
+    ],
+    "anggota": [
+        {
+            "nomor": "5025240017",
+            "nama": "Dimas Prasetyo",
+            "email": "dimas.prasetyo@contoh.id",
+            "telepon": "0812 3456 7801",
+            "berlaku_sampai": "2027-06-30",
+            "terdaftar": "2024-08-03"
+        },
+        {
+            "nomor": "5025240031",
+            "nama": "Sekar Ayuningtyas",
+            "email": "sekar.ayu@contoh.id",
+            "telepon": "0812 3456 7890",
+            "berlaku_sampai": "2027-07-31",
+            "terdaftar": "2024-07-14",
+            "blokir": {
+                "pada": "2026-12-02 10:34",
+                "oleh": "Rina Wulandari",
+                "alasan": "Gadis Pantai (BP-0151) dikembalikan rusak dan belum diganti."
+            }
+        },
+        {
+            "nomor": "5025230112",
+            "nama": "Rizky Ramadhan",
+            "email": "rizky.ramadhan@contoh.id",
+            "telepon": "0812 3456 7812",
+            "berlaku_sampai": "2027-01-31",
+            "terdaftar": "2023-02-10"
+        },
+        {
+            "nomor": "5025240008",
+            "nama": "Nadia Putri Lestari",
+            "email": "nadia.lestari@contoh.id",
+            "telepon": "0812 3456 7808",
+            "berlaku_sampai": "2027-02-28",
+            "terdaftar": "2024-03-05"
+        },
+        {
+            "nomor": "5025230087",
+            "nama": "Bagas Wicaksono",
+            "email": null,
+            "telepon": "0812 3456 7887",
+            "berlaku_sampai": "2027-03-31",
+            "terdaftar": "2023-04-18"
+        },
+        {
+            "nomor": "5025250004",
+            "nama": "Aulia Rahmawati",
+            "email": "aulia.rahma@contoh.id",
+            "telepon": "0812 3456 7804",
+            "berlaku_sampai": "2028-01-31",
+            "terdaftar": "2025-01-20"
+        },
+        {
+            "nomor": "5025230145",
+            "nama": "Yohanes Kristanto",
+            "email": "yohanes.k@contoh.id",
+            "telepon": null,
+            "berlaku_sampai": "2027-05-31",
+            "terdaftar": "2023-09-02"
+        },
+        {
+            "nomor": "5025240052",
+            "nama": "Fajar Nugroho",
+            "email": "fajar.nugroho@contoh.id",
+            "telepon": "0812 3456 7852",
+            "berlaku_sampai": "2027-09-30",
+            "terdaftar": "2024-10-11"
+        },
+        {
+            "nomor": "5025240066",
+            "nama": "Wulan Sari",
+            "email": "wulan.sari@contoh.id",
+            "telepon": "0812 3456 7866",
+            "berlaku_sampai": "2027-11-30",
+            "terdaftar": "2024-11-25"
+        },
+        {
+            "nomor": "5025230099",
+            "nama": "Galih Saputra",
+            "email": "galih.saputra@contoh.id",
+            "telepon": "0812 3456 7899",
+            "berlaku_sampai": "2027-04-30",
+            "terdaftar": "2023-05-08"
+        },
+        {
+            "nomor": "5025220045",
+            "nama": "Larasati Handayani",
+            "email": "larasati.h@contoh.id",
+            "telepon": "0812 3456 7820",
+            "berlaku_sampai": "2026-06-30",
+            "terdaftar": "2022-07-01"
+        },
+        {
+            "nomor": "5025220031",
+            "nama": "Hendra Gunawan",
+            "email": "hendra.g@contoh.id",
+            "telepon": null,
+            "berlaku_sampai": "2026-06-30",
+            "terdaftar": "2022-06-20",
+            "diarsipkan_pada": "2026-07-15 09:30",
+            "alasan_arsip": "Lulus, keanggotaan tidak diperpanjang."
+        }
+    ],
+    "pinjaman": [
+        {
+            "kode": "BP-0388",
+            "anggota": "5025240017",
+            "dipinjam": "2026-12-10 12:14",
+            "jatuh_tempo": "2026-12-17",
+            "dilayani": "Rina Wulandari"
+        },
+        {
+            "kode": "BP-0102",
+            "anggota": "5025240052",
+            "dipinjam": "2026-12-10 11:30",
+            "jatuh_tempo": "2026-12-17",
+            "dilayani": "Rina Wulandari"
+        },
+        {
+            "kode": "BP-0411",
+            "anggota": "5025230099",
+            "dipinjam": "2026-12-10 10:50",
+            "jatuh_tempo": "2026-12-17",
+            "dilayani": "Rina Wulandari"
+        },
+        {
+            "kode": "BP-0640",
+            "anggota": "5025230099",
+            "dipinjam": "2026-12-08 10:40",
+            "jatuh_tempo": "2026-12-15",
+            "dilayani": "Rina Wulandari"
+        },
+        {
+            "kode": "BP-0132",
+            "anggota": "5025230099",
+            "dipinjam": "2026-12-08 10:41",
+            "jatuh_tempo": "2026-12-15",
+            "dilayani": "Rina Wulandari"
+        },
+        {
+            "kode": "BP-0455",
+            "anggota": "5025240017",
+            "dipinjam": "2026-12-07 09:12",
+            "jatuh_tempo": "2026-12-14",
+            "dilayani": "Admin perpustakaan"
+        },
+        {
+            "kode": "BP-0153",
+            "anggota": "5025240052",
+            "dipinjam": "2026-12-07 13:25",
+            "jatuh_tempo": "2026-12-14",
+            "dilayani": "Rina Wulandari"
+        },
+        {
+            "kode": "BP-0116",
+            "anggota": "5025240066",
+            "dipinjam": "2026-12-04 10:05",
+            "jatuh_tempo": "2026-12-11",
+            "dilayani": "Rina Wulandari"
+        },
+        {
+            "kode": "BP-0152",
+            "anggota": "5025250004",
+            "dipinjam": "2026-12-04 14:48",
+            "jatuh_tempo": "2026-12-11",
+            "dilayani": "Rina Wulandari"
+        },
+        {
+            "kode": "BP-0392",
+            "anggota": "5025230145",
+            "dipinjam": "2026-12-02 11:10",
+            "jatuh_tempo": "2026-12-09",
+            "dilayani": "Rina Wulandari"
+        },
+        {
+            "kode": "BP-0105",
+            "anggota": "5025250004",
+            "dipinjam": "2026-12-01 09:35",
+            "jatuh_tempo": "2026-12-08",
+            "dilayani": "Admin perpustakaan"
+        },
+        {
+            "kode": "BP-0521",
+            "anggota": "5025230087",
+            "dipinjam": "2026-11-30 13:50",
+            "jatuh_tempo": "2026-12-07",
+            "dilayani": "Dewi Anggraini"
+        },
+        {
+            "kode": "BP-0718",
+            "anggota": "5025240008",
+            "dipinjam": "2026-11-27 10:20",
+            "jatuh_tempo": "2026-12-04",
+            "dilayani": "Dewi Anggraini"
+        },
+        {
+            "kode": "BP-0633",
+            "anggota": "5025230112",
+            "dipinjam": "2026-11-26 15:30",
+            "jatuh_tempo": "2026-12-03",
+            "dilayani": "Rina Wulandari"
+        },
+        {
+            "kode": "BP-0207",
+            "anggota": "5025240031",
+            "dipinjam": "2026-11-24 10:12",
+            "jatuh_tempo": "2026-12-01",
+            "dilayani": "Dewi Anggraini"
+        },
+        {
+            "kode": "BP-0410",
+            "anggota": "5025240066",
+            "dipinjam": "2026-12-03 10:00",
+            "jatuh_tempo": "2026-12-10",
+            "dikembalikan": "2026-12-10 11:52",
+            "kondisi": "normal",
+            "dilayani": "Rina Wulandari",
+            "diterima": "Rina Wulandari"
+        },
+        {
+            "kode": "BP-0456",
+            "anggota": "5025230099",
+            "dipinjam": "2026-12-02 09:45",
+            "jatuh_tempo": "2026-12-09",
+            "dikembalikan": "2026-12-10 10:47",
+            "kondisi": "normal",
+            "dilayani": "Rina Wulandari",
+            "diterima": "Rina Wulandari"
+        },
+        {
+            "kode": "BP-0377",
+            "anggota": "5025240066",
+            "dipinjam": "2026-12-03 10:01",
+            "jatuh_tempo": "2026-12-10",
+            "dikembalikan": "2026-12-10 09:21",
+            "kondisi": "normal",
+            "dilayani": "Rina Wulandari",
+            "diterima": "Rina Wulandari"
+        },
+        {
+            "kode": "BP-0151",
+            "anggota": "5025240031",
+            "dipinjam": "2026-11-18 14:00",
+            "jatuh_tempo": "2026-11-25",
+            "dikembalikan": "2026-12-02 10:30",
+            "kondisi": "rusak",
+            "catatan": "Sampul sobek dan basah.",
+            "dilayani": "Dewi Anggraini",
+            "diterima": "Rina Wulandari"
+        },
+        {
+            "kode": "BP-0104",
+            "anggota": "5025230099",
+            "dipinjam": "2026-11-12 11:00",
+            "jatuh_tempo": "2026-11-19",
+            "dikembalikan": "2026-11-19 15:20",
+            "kondisi": "rusak",
+            "catatan": "Halaman 120 sampai 136 lepas.",
+            "dilayani": "Rina Wulandari",
+            "diterima": "Dewi Anggraini"
+        },
+        {
+            "kode": "BP-0521",
+            "anggota": "5025240031",
+            "dipinjam": "2026-11-02 10:00",
+            "jatuh_tempo": "2026-11-09",
+            "dikembalikan": "2026-11-06 13:10",
+            "kondisi": "normal",
+            "dilayani": "Dewi Anggraini",
+            "diterima": "Dewi Anggraini"
+        },
+        {
+            "kode": "BP-0101",
+            "anggota": "5025250004",
+            "dipinjam": "2026-11-03 09:30",
+            "jatuh_tempo": "2026-11-10",
+            "dikembalikan": "2026-11-13 10:05",
+            "kondisi": "normal",
+            "dilayani": "Rina Wulandari",
+            "diterima": "Rina Wulandari"
+        },
+        {
+            "kode": "BP-0103",
+            "anggota": "5025240066",
+            "dipinjam": "2026-10-20 14:15",
+            "jatuh_tempo": "2026-10-27",
+            "dikembalikan": "2026-10-26 09:40",
+            "kondisi": "normal",
+            "dilayani": "Dewi Anggraini",
+            "diterima": "Rina Wulandari"
+        },
+        {
+            "kode": "BP-0410",
+            "anggota": "5025240031",
+            "dipinjam": "2026-10-13 11:00",
+            "jatuh_tempo": "2026-10-20",
+            "dikembalikan": "2026-10-22 16:00",
+            "kondisi": "normal",
+            "dilayani": "Rina Wulandari",
+            "diterima": "Dewi Anggraini"
+        },
+        {
+            "kode": "BP-0101",
+            "anggota": "5025240017",
+            "dipinjam": "2026-10-02 10:30",
+            "jatuh_tempo": "2026-10-09",
+            "dikembalikan": "2026-10-09 15:45",
+            "kondisi": "normal",
+            "dilayani": "Rina Wulandari",
+            "diterima": "Rina Wulandari"
+        },
+        {
+            "kode": "BP-0633",
+            "anggota": "5025240031",
+            "dipinjam": "2026-10-01 13:00",
+            "jatuh_tempo": "2026-10-08",
+            "dikembalikan": "2026-10-06 10:10",
+            "kondisi": "normal",
+            "dilayani": "Dewi Anggraini",
+            "diterima": "Dewi Anggraini"
+        },
+        {
+            "kode": "BP-0390",
+            "anggota": "5025240031",
+            "dipinjam": "2026-09-15 09:00",
+            "jatuh_tempo": "2026-09-22",
+            "dikembalikan": "2026-09-18 11:30",
+            "kondisi": "normal",
+            "dilayani": "Rina Wulandari",
+            "diterima": "Rina Wulandari"
+        },
+        {
+            "kode": "BP-0640",
+            "anggota": "5025220045",
+            "dipinjam": "2026-06-02 10:00",
+            "jatuh_tempo": "2026-06-09",
+            "dikembalikan": "2026-06-08 14:20",
+            "kondisi": "normal",
+            "dilayani": "Admin perpustakaan",
+            "diterima": "Admin perpustakaan"
+        },
+        {
+            "kode": "BP-0719",
+            "anggota": "5025220031",
+            "dipinjam": "2026-05-11 10:30",
+            "jatuh_tempo": "2026-05-18",
+            "dikembalikan": "2026-05-15 13:00",
+            "kondisi": "normal",
+            "dilayani": "Admin perpustakaan",
+            "diterima": "Admin perpustakaan"
+        }
+    ]
+}
