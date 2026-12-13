@@ -1,6 +1,6 @@
 # Ruang Pustaka
 
-Aplikasi perpustakaan satu lokasi dengan backend Laravel 13, database SQLite persisten, dan frontend Blade/Vite. Pengunjung membuka katalog; Petugas melayani koleksi, anggota, sirkulasi, dan laporan; Admin juga mengelola arsip, kebijakan, akun staf, dan audit. Acuan produk: [PRD](../../03_DOKUMENTASI/PRD-Ruang-Pustaka.md).
+Aplikasi perpustakaan satu lokasi dengan backend Laravel 13, SQLite atau PostgreSQL, dan frontend Blade/Vite. Pengunjung membuka katalog; Petugas melayani koleksi, anggota, sirkulasi, dan laporan; Admin juga mengelola arsip, kebijakan, akun staf, dan audit. Acuan produk: [PRD](../../03_DOKUMENTASI/PRD-Ruang-Pustaka.md).
 
 ## Menjalankan lokal
 
@@ -37,9 +37,22 @@ Pada Ubuntu 24.04/PHP 8.3, aktifkan driver dengan `sudo apt install php8.3-sqlit
 
 Galat `Vite manifest not found ... public/build/manifest.json` diselesaikan dengan `npm ci && npm run build`. Untuk produksi, kirim seluruh direktori `public/build`, termasuk manifest dan font. SQLite lokal berada di `database/database.sqlite`; `.env` dapat memakai `DB_DATABASE` berupa path absolut. Gunakan migrasi tambahan; `migrate:fresh` menghapus data dan hanya dipakai pada database uji terpisah.
 
+### Migrasi PostgreSQL
+
+Aktifkan `pdo_pgsql` untuk PHP yang menjalankan aplikasi dan Artisan. Di Ubuntu 24.04 dengan PHP 8.3, paketnya `php8.3-pgsql`. Untuk PostgreSQL lokal, buat database kosong lalu atur `DB_CONNECTION=pgsql` beserta `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD` di `.env`.
+
+```bash
+php --ri pdo_pgsql
+php artisan config:clear
+php artisan migrate
+php artisan migrate:status
+```
+
+Di Heroku, pasang `DB_CONNECTION=pgsql` dan `DB_SSLMODE=require` di Config Vars. Laravel membaca `DATABASE_URL` dari add-on. `DB_URL` yang terisi diprioritaskan jika kamu perlu menetapkan koneksi sendiri. Gunakan `php artisan migrate --force` saat release, lalu `php artisan app:admin` dengan argumen nama pengguna untuk bootstrap awal. Migration membuat skema dan role. Transfer baris dari SQLite dilakukan terpisah. Jadwalkan backup PostgreSQL dengan Heroku PGBackups.
+
 ## Backend dan database
 
-Alur penulisan adalah route → middleware JWT/role/CSRF → controller/Form Request → service transaksi → model Eloquent/constraint SQLite → Blade/JSON. Backend benar-benar membaca dan menulis database; tidak memakai array `DataContoh` untuk layanan aplikasi.
+Alur penulisan adalah route → middleware JWT/role/CSRF → controller/Form Request → service transaksi → model Eloquent dan constraint database → Blade/JSON.
 
 | Bagian | Implementasi |
 |---|---|
@@ -72,7 +85,13 @@ npm run build
 python3 scripts/benchmark.py
 ```
 
-Test memakai database terpisah; konkurensi memakai dua proses dengan file SQLite temporer. Benchmark membuat database baru di `storage/app/private/benchmarks/`, berisi 10.000 judul, 20.000 eksemplar, 50.000 histori dan 10 sesi staf; tidak mengubah SQLite pengembangan. Hasil HTTP lokal tidak menggantikan pengukuran VPS atau waktu pelayanan manusia pada pilot.
+Suite memakai SQLite secara default, dengan dua proses dan file SQLite sementara untuk uji konkurensi. Benchmark membuat database sendiri di `storage/app/private/benchmarks/`, berisi 10.000 judul, 20.000 eksemplar, 50.000 histori dan 10 sesi staf. Hasil HTTP lokal tidak menggantikan pengukuran VPS atau waktu pelayanan manusia pada pilot.
+
+Untuk mengulang suite pada PostgreSQL, arahkan URL ke **database khusus pengujian**. Suite membangun ulang tabel di database tersebut dan memakai schema sementara untuk setiap uji konkurensi. Akun database perlu izin membuat schema. Uji restore snapshot dan upgrade berkas lama tetap memakai SQLite.
+
+```bash
+DB_CONNECTION=pgsql DB_URL="${PUSTAKA_TEST_DATABASE_URL:?Isi URL database pengujian}" vendor/bin/phpunit
+```
 
 Urutan demo backend: login Admin → buat judul dan tiga eksemplar berkode nol awal → buat anggota → login Petugas dan pinjam/kembalikan → refresh katalog untuk melihat stok → buka laporan/CSV → login Admin dan telusuri audit → tunjukkan relasi pada ERD dan test konkurensi/rollback. Membuka halaman admin sebagai Petugas harus menghasilkan 403. Simpan ulang permintaan JSON dengan UUID sama untuk menunjukkan idempotensi.
 

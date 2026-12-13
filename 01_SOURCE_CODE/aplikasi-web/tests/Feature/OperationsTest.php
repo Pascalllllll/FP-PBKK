@@ -15,6 +15,18 @@ class OperationsTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_admin_bootstrap_creates_the_initial_policy_without_demo_data(): void
+    {
+        $this->artisan('app:admin', ['nama_pengguna' => 'admin.uji', '--nama' => 'Admin Uji'])
+            ->expectsQuestion('Kata sandi admin', 'Pustaka-Uji-12345')
+            ->assertSuccessful();
+
+        $this->assertDatabaseHas('users', ['nama_pengguna' => 'admin.uji']);
+        $this->assertDatabaseHas('kebijakan_sirkulasi', ['id' => 1, 'durasi_hari' => 7, 'batas_pinjaman_aktif' => 3]);
+        $this->assertDatabaseCount('judul', 0);
+        $this->assertDatabaseCount('audit', 1);
+    }
+
     public function test_restore_checks_schema_and_row_counts_without_overwriting_source(): void
     {
         $directory = sys_get_temp_dir().'/pustaka-restore-'.bin2hex(random_bytes(8));

@@ -216,7 +216,7 @@ Untuk SQLite, gunakan transaksi write `BEGIN IMMEDIATE` sebelum pembacaan aturan
 
 Implementasi PHP 8.3 memakai transaksi PDO dan no-op UPDATE pada baris role sebelum pembacaan bisnis untuk memperoleh writer lock SQLite. Laravel baru menerapkan konfigurasi `transaction_mode=IMMEDIATE` melalui PDO pada PHP 8.4+. Service `Transaksi` mempertahankan commit/rollback Laravel dan menjalankan retry transaksi penuh. Uji konkurensi menggunakan dua proses terhadap file SQLite yang sama.
 
-PostgreSQL adalah opsi migrasi deployment di masa depan, belum menjadi backend yang didukung/terverifikasi. Port membutuhkan penguncian anggota→eksemplar yang konsisten, koordinasi blokir/arsip/kebijakan/admin terakhir, perubahan fungsi SQL laporan/pencarian, serta pengulangan seluruh pengujian. Hasil pengujian dokumen ini berlaku untuk SQLite.
+Branch `deployment` mendukung skema relasional yang sama pada PostgreSQL. Migration `2026_12_13_000001_protect_postgresql_identities` menjaga kode eksemplar dan nomor anggota beserta nilai normalisasinya melalui trigger. Kolom tanggal bisnis memakai `DATE`. Timestamp kejadian tersimpan dalam UTC dan dikelompokkan menurut WIB pada laporan. `Transaksi` mengambil advisory lock PostgreSQL sebelum membaca aturan bisnis, sehingga mutasi yang terkait peminjaman, retry, blokir, arsip, kebijakan, dan admin terakhir terkoordinasi. Uji konkurensi PostgreSQL menjalankan dua proses pada schema sementara yang sama.
 
 Status pinjaman aktif dihitung dari `dikembalikan_pada_utc IS NULL`. Status terlambat dihitung dari tanggal WIB. Status anggota dihitung dengan prioritas arsip, blokir, kedaluwarsa, aktif. Ketersediaan judul dihitung dari eksemplar Tersedia.
 

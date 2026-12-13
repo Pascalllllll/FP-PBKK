@@ -8,7 +8,6 @@ use App\Services\MutasiPerpustakaan;
 use App\Support\DataPerpustakaan;
 use App\Support\Waktu;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 
 class AnggotaController extends PerpustakaanController
 {
@@ -16,11 +15,7 @@ class AnggotaController extends PerpustakaanController
     {
         $q = trim((string) $request->query('q', ''));
         $status = in_array($request->query('status'), ['aktif', 'terlambat', 'diblokir', 'kedaluwarsa', 'diarsipkan'], true) ? $request->query('status') : '';
-        $kata = Str::lower(Str::ascii($q));
-        $hasil = DataPerpustakaan::queryAnggota();
-        if ($kata !== '') {
-            $hasil->where(fn ($query) => $query->whereRaw('instr(nomor_normal, ?) > 0', [$kata])->orWhereRaw('instr(nama_pencarian, ?) > 0', [$kata]));
-        }
+        $hasil = DataPerpustakaan::cariAnggotaQuery(DataPerpustakaan::queryAnggota(), $q);
         $today = Waktu::hariIni()->toDateString();
         match ($status) {
             'diarsipkan' => $hasil->whereNotNull('diarsipkan_pada_utc'),

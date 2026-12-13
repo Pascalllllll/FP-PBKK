@@ -118,16 +118,23 @@ class DataPerpustakaan
             return $builder;
         }
 
-        return $builder->where(function ($search) use ($query, $isbn) {
-            $search->where(function ($words) use ($query) {
+        $position = self::fungsiPosisiTeks($builder);
+
+        return $builder->where(function ($search) use ($query, $isbn, $position) {
+            $search->where(function ($words) use ($query, $position) {
                 foreach (preg_split('/\s+/', Str::lower(Str::ascii($query))) as $word) {
-                    $words->whereRaw('instr(teks_pencarian, ?) > 0', [$word]);
+                    $words->whereRaw("$position(teks_pencarian, ?) > 0", [$word]);
                 }
             });
             if (preg_match('/^[0-9X]{4,}$/', $isbn)) {
-                $search->orWhereRaw('instr(isbn_normal, ?) > 0', [$isbn]);
+                $search->orWhereRaw("$position(isbn_normal, ?) > 0", [$isbn]);
             }
         });
+    }
+
+    private static function fungsiPosisiTeks(Builder $builder): string
+    {
+        return $builder->getModel()->getConnection()->getDriverName() === 'pgsql' ? 'strpos' : 'instr';
     }
 
     public static function judulDto(Judul $title): Fluent
@@ -309,6 +316,20 @@ class DataPerpustakaan
         return $member ? self::anggotaDto($member) : null;
     }
 
+    public static function cariAnggotaQuery(Builder $builder, string $query): Builder
+    {
+        $query = Str::lower(Str::ascii(trim($query)));
+        if ($query === '') {
+            return $builder;
+        }
+
+        $position = self::fungsiPosisiTeks($builder);
+
+        return $builder->where(fn ($search) => $search
+            ->whereRaw("$position(nomor_normal, ?) > 0", [$query])
+            ->orWhereRaw("$position(nama_pencarian, ?) > 0", [$query]));
+    }
+
     public static function cariAnggotaDengan(string $query): Collection
     {
         if ($member = self::cariAnggota($query)) {
@@ -318,7 +339,10 @@ class DataPerpustakaan
             return collect();
         }
 
-        return self::queryAnggota()->whereRaw('instr(nama_pencarian, ?) > 0', [Str::lower(Str::ascii(trim($query)))])->limit(30)->get()
+        $builder = self::queryAnggota();
+        $position = self::fungsiPosisiTeks($builder);
+
+        return $builder->whereRaw("$position(nama_pencarian, ?) > 0", [Str::lower(Str::ascii(trim($query)))])->limit(30)->get()
             ->map(fn ($member) => self::anggotaDto($member));
     }
 
@@ -371,10 +395,16 @@ class DataPerpustakaan
     {
         $start = $from->startOfDay()->utc();
         $end = $to->startOfDay()->addDay()->utc();
-        $borrowed = Pinjaman::where('dipinjam_pada_utc', '>=', $start)->where('dipinjam_pada_utc', '<', $end)
-            ->selectRaw("date(dipinjam_pada_utc, '+7 hours') as hari, count(*) as jumlah")->groupBy('hari')->pluck('jumlah', 'hari');
+        $loans = Pinjaman::query();
+        $localDate = $loans->getModel()->getConnection()->getDriverName() === 'pgsql'
+            ? "CAST(%s AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Jakarta' AS date)"
+            : "date(%s, '+7 hours')";
+        $borrowedDate = sprintf($localDate, 'dipinjam_pada_utc');
+        $returnedDate = sprintf($localDate, 'dikembalikan_pada_utc');
+        $borrowed = $loans->where('dipinjam_pada_utc', '>=', $start)->where('dipinjam_pada_utc', '<', $end)
+            ->selectRaw("$borrowedDate as hari, count(*) as jumlah")->groupBy('hari')->pluck('jumlah', 'hari');
         $returned = Pinjaman::where('dikembalikan_pada_utc', '>=', $start)->where('dikembalikan_pada_utc', '<', $end)
-            ->selectRaw("date(dikembalikan_pada_utc, '+7 hours') as hari, count(*) as jumlah, sum(CASE WHEN date(dikembalikan_pada_utc, '+7 hours') > jatuh_tempo THEN 1 ELSE 0 END) as telat")
+            ->selectRaw("$returnedDate as hari, count(*) as jumlah, sum(CASE WHEN $returnedDate > jatuh_tempo THEN 1 ELSE 0 END) as telat")
             ->groupBy('hari')->get()->keyBy('hari');
         $rows = collect();
         for ($day = $from->startOfDay(); $day->lte($to); $day = $day->addDay()) {

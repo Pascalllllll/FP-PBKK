@@ -8,6 +8,10 @@ class KebijakanSirkulasi extends ModelPerpustakaan
 {
     protected $table = 'kebijakan_sirkulasi';
 
+    protected $attributes = ['id' => 1];
+
+    public $incrementing = false;
+
     public $timestamps = false;
 
     protected function casts(): array
