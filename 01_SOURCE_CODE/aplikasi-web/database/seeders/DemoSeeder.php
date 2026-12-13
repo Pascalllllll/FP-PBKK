@@ -4,8 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\Anggota;
 use App\Models\Eksemplar;
-use App\Models\Judul;
-use App\Models\Kategori;
 use App\Models\KebijakanSirkulasi;
 use App\Models\Pinjaman;
 use App\Models\Role;
@@ -35,27 +33,9 @@ class DemoSeeder extends Seeder
                 'durasi_hari' => 7, 'batas_pinjaman_aktif' => 3,
                 'diubah_oleh_id' => $staff['Admin perpustakaan']->id, 'diubah_pada_utc' => Waktu::sekarang(),
             ]);
+            $this->call(KatalogDemoSeeder::class);
+
             $dataset = json_decode(file_get_contents(database_path('seeders/data/demo.json')), true, flags: JSON_THROW_ON_ERROR);
-            foreach ($dataset['judul'] as $data) {
-                $category = Kategori::firstOrCreate(['nama_normal' => mb_strtolower($data['kategori'])], [
-                    'nama' => $data['kategori'],
-                    'diarsipkan_pada_utc' => $data['kategori'] === 'Referensi' ? Waktu::lokal('2026-11-28')->utc() : null,
-                    'alasan_arsip' => $data['kategori'] === 'Referensi' ? 'Kategori contoh sudah diarsipkan.' : null,
-                ]);
-                $title = Judul::firstOrCreate(['slug' => $data['slug']], [
-                    'kategori_id' => $category->id, ...collect($data)->only(['judul', 'penulis', 'isbn', 'edisi', 'penerbit', 'tahun', 'deskripsi'])->all(),
-                    'diarsipkan_pada_utc' => Waktu::lokal($data['diarsipkan_pada'] ?? null)?->utc(),
-                    'alasan_arsip' => isset($data['diarsipkan_pada']) ? 'Koleksi contoh sudah diarsipkan.' : null,
-                ]);
-                foreach ($data['eksemplar'] as $copy) {
-                    Eksemplar::firstOrCreate(['kode_normal' => mb_strtolower($copy['kode'])], [
-                        'judul_id' => $title->id, 'kode' => $copy['kode'], 'lokasi_rak' => $copy['lokasi'],
-                        'status' => $copy['status'] ?? 'tersedia', 'catatan_kondisi' => $copy['catatan'] ?? null,
-                        'diarsipkan_pada_utc' => ($copy['status'] ?? '') === 'diarsipkan' ? Waktu::lokal($copy['sejak'])->utc() : null,
-                        'alasan_arsip' => ($copy['status'] ?? '') === 'diarsipkan' ? $copy['catatan'] : null,
-                    ]);
-                }
-            }
             foreach ($dataset['anggota'] as $data) {
                 Anggota::firstOrCreate(['nomor_normal' => mb_strtolower($data['nomor'])], [
                     ...collect($data)->only(['nomor', 'nama', 'email', 'telepon', 'berlaku_sampai', 'alasan_arsip'])->all(),

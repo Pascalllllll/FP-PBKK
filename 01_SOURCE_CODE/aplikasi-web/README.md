@@ -23,6 +23,8 @@ Seluruh command aplikasi dijalankan dari `01_SOURCE_CODE/aplikasi-web/`. Jika be
 
 `DatabaseSeeder` hanya memasukkan data demo pada `local`/`testing`. Produksi memakai akun baru melalui `php artisan app:admin nama.admin --nama="Nama Admin"`, dengan kata sandi melalui prompt tersembunyi. Jangan menjalankan `DemoSeeder` pada produksi. Akun lama hasil upgrade dipertahankan sebagai `legacy-ID` dengan role Petugas; bootstrap admin dilakukan eksplisit.
 
+Untuk menyiapkan katalog penilaian di deployment publik, jalankan `php artisan app:seed-demo-publik --admin=admin` setelah migrasi dan bootstrap admin. Perintah ini mengisi kategori, judul, dan eksemplar demo, serta menyiapkan `dewi.anggraini` sebagai Petugas nonaktif. Data katalog yang sudah ada dipertahankan. Akun demo aktif, anggota, dan pinjaman hanya diisi oleh seeder demo lokal.
+
 ### Migrasi SQLite dan pemecahan masalah
 
 ```bash
