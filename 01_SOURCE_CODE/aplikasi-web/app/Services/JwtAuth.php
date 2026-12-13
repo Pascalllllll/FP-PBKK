@@ -90,7 +90,7 @@ class JwtAuth
 
     public function cookie(string $token): ResponseCookie
     {
-        return Cookie::make(config('jwt.cookie'), $token, config('jwt.ttl'), '/', null,
+        return Cookie::make(config('jwt.cookie'), $token, config('jwt.ttl'), config('session.path'), null,
             app()->isProduction() || request()->isSecure(), true, false, 'lax');
     }
 

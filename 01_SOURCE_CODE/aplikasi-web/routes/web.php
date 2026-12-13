@@ -11,13 +11,18 @@ use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PengaturanController;
 use App\Http\Controllers\SirkulasiController;
 use App\Http\Middleware\ThrottleLogin;
+use App\Services\JwtAuth;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 Route::get('masuk', [AuthController::class, 'form'])->name('masuk');
 Route::post('masuk', [AuthController::class, 'login'])->middleware(ThrottleLogin::class)->name('masuk.proses');
 Route::post('keluar', [AuthController::class, 'logout'])->middleware('staf')->name('keluar');
 
-Route::get('/', [KatalogController::class, 'index'])->name('katalog.index');
+Route::get('/', function (Request $request, KatalogController $katalog, AuthController $auth, JwtAuth $jwt) {
+    return $request->attributes->get('pbkk_proxy') ? $auth->form($request, $jwt) : $katalog->index($request);
+})->name('beranda');
+Route::get('katalog', [KatalogController::class, 'index'])->name('katalog.index');
 Route::get('judul/{slug}', [KatalogController::class, 'show'])->name('katalog.show');
 Route::get('staf/', [DashboardController::class, 'index'])->middleware('staf')->name('staf.dashboard');
 Route::get('staf/peminjaman', [SirkulasiController::class, 'peminjaman'])->middleware('staf')->name('staf.peminjaman');

@@ -110,4 +110,12 @@ Backup memakai snapshot SQLite `VACUUM INTO` yang mencakup transaksi WAL ter-com
 
 [Panduan deployment](../../03_DOKUMENTASI/docs/DEPLOYMENT.md) memuat opsi domain Student Pack, subdomain Namecheap, VPS Oracle Always Free, HTTPS, build, izin SQLite, cron, backup off-server, restore dan smoke test. Template tersedia di [deploy/Caddyfile.example](deploy/Caddyfile.example).
 
+### Cloudflare Worker untuk `/pbkk`
+
+Atur `PBKK_PUBLIC_URL=https://arthamna-project.me/pbkk` di Heroku. Buat nilai acak dengan `openssl rand -hex 32` dan simpan sebagai `PBKK_PROXY_SECRET` di Heroku Config Vars serta di Worker **Settings → Runtime variables and secrets** dengan tipe **Secret**. Pakai nilai yang sama di kedua layanan. Set `PBKK_ORIGIN` di Worker sebagai **Text** berisi Web URL HTTPS Heroku.
+
+Pada Worker `pbkk-proxy`, tempel isi [deploy/pbkk-worker.js](deploy/pbkk-worker.js) di **Edit code**, lalu **Deploy**. Route `arthamna-project.me/pbkk*` mengarahkan path aplikasi ke Worker. Laravel membuat URL publik berdasarkan `PBKK_PUBLIC_URL` setelah memeriksa token dari Worker, dan cookie aplikasi memakai path `/pbkk`. Aset memakai referensi relatif di dalam hasil build Vite sehingga berkas yang sama bisa disajikan lewat domain publik dan origin Heroku.
+
+Uji `/pbkk` untuk login, `/pbkk/katalog` untuk katalog, dan `/pbkk/up` untuk health check. Login sukses mengarah ke dashboard staf kecuali ada halaman staf tujuan yang diminta sebelumnya. Logout kembali ke `/pbkk`.
+
 Implementasi lokal dan pengujian otomatis tersedia. Deployment publik, uji staging VPS, 20 pengukuran layanan pinjam/kembali, dan persetujuan kebijakan institusi masih menunggu domain/VPS serta perangkat/pemilik pilot. P1 dan rilis lanjutan mengikuti roadmap PRD sesudah pilot.

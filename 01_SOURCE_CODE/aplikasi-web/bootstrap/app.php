@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\ProxyPbkk;
 use App\Http\Middleware\RequestId;
 use App\Http\Middleware\Staf;
 use App\Support\Waktu;
@@ -21,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
         }
 
         $middleware->prepend(RequestId::class);
+        $middleware->append(ProxyPbkk::class);
         $middleware->alias(['staf' => Staf::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

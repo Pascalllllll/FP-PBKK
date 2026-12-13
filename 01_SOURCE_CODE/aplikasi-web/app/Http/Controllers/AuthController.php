@@ -28,6 +28,9 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('masuk')->with('keluar', true)->withCookie(Cookie::forget(config('jwt.cookie'), '/'));
+        $login = $request->attributes->get('pbkk_proxy') ? 'beranda' : 'masuk';
+
+        return redirect()->route($login)->with('keluar', true)
+            ->withCookie(Cookie::forget(config('jwt.cookie'), config('session.path')));
     }
 }
