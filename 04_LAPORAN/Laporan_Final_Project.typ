@@ -1,3 +1,5 @@
+#import "diagram.typ": diagram-usecase, diagram-peminjaman, diagram-pengunjung, diagram-erd, pas
+
 #let judul-aplikasi = "Ruang Pustaka"
 #let subjudul = "Sistem Informasi Perpustakaan Berbasis Web"
 #let nama-kelompok = "Digendong Leon"
@@ -228,25 +230,34 @@ Pengujian _black-box_ menguji perangkat lunak berdasarkan spesifikasi fungsional
 @fig-usecase menggambarkan tiga aktor dan fungsi yang dapat mereka akses. Admin merupakan generalisasi dari Petugas, sehingga Admin mewarisi semua _use case_ Petugas. Relasi «include» menunjukkan langkah yang selalu dijalankan sebagai bagian dari _use case_ lain, misalnya pencatatan peminjaman selalu memeriksa kelayakan anggota dan status eksemplar. Relasi «extend» menunjukkan langkah opsional, misalnya mengekspor laporan ke CSV dari halaman laporan.
 
 #figure(
-  image("../03_DOKUMENTASI/UseCase.png", width: 100%),
+  pas(diagram-usecase),
   caption: [Use case diagram Ruang Pustaka],
 ) <fig-usecase>
 
 == Activity Diagram
 
-@fig-activity menggambarkan proses peminjaman buku, yaitu proses utama sistem. Petugas memasukkan nomor atau nama anggota, lalu sistem mencari data anggota dan memeriksa kelayakannya. Peminjaman ditolak jika anggota diarsipkan, diblokir, masa keanggotaannya habis, masih memegang buku yang terlambat, atau sudah mencapai batas pinjaman. Jika anggota memenuhi syarat, petugas memindai kode eksemplar. Jika eksemplar tidak tersedia, sistem menampilkan statusnya dan eksemplar lain dari judul yang sama yang masih tersedia. Setelah petugas mengonfirmasi, sistem menyimpan transaksi dan menghitung jatuh tempo.
+Ada dua _activity diagram_, masing-masing untuk satu jenis pengguna. Keduanya memakai dua jalur (_swimlane_): kiri untuk tindakan pengguna, kanan untuk tanggapan sistem.
+
+@fig-activity menggambarkan proses peminjaman buku oleh petugas, yaitu proses utama sistem. Petugas memasukkan nomor atau nama anggota, lalu sistem mencari data anggota dan memeriksa kelayakannya. Peminjaman ditolak jika anggota diarsipkan, diblokir, masa keanggotaannya habis, masih memegang buku yang terlambat, atau sudah mencapai batas pinjaman. Jika anggota memenuhi syarat, petugas memindai kode eksemplar. Jika eksemplar tidak tersedia, sistem menampilkan statusnya dan eksemplar lain dari judul yang sama yang masih tersedia. Setelah petugas mengonfirmasi, sistem menyimpan transaksi dan menghitung jatuh tempo.
 
 #figure(
-  image("../03_DOKUMENTASI/ActivityDiagram.png", width: 88%),
-  caption: [Activity diagram proses peminjaman buku],
+  pas(diagram-peminjaman),
+  caption: [Activity diagram proses peminjaman buku oleh petugas],
 ) <fig-activity>
+
+@fig-activity-pengunjung menggambarkan pengunjung yang mencari buku lewat katalog tanpa perlu masuk. Pengunjung membuka katalog, lalu mengisi kata kunci, kategori, atau saringan "hanya yang tersedia". Jika pencarian tidak menemukan judul, sistem menampilkan pesan kosong dan tombol untuk menghapus saringan. Setelah memilih judul, pengunjung melihat jumlah eksemplar yang tersedia beserta letak raknya. Jika ada salinan tersedia, pengunjung mencatat letak rak lalu datang ke perpustakaan. Jika tidak ada, pengunjung kembali mencari judul lain. Peminjaman tetap dicatat oleh petugas di meja layanan, sehingga alur ini berhenti pada informasi letak buku.
+
+#figure(
+  pas(diagram-pengunjung),
+  caption: [Activity diagram pencarian buku oleh pengunjung],
+) <fig-activity-pengunjung>
 
 == Entity Relationship Diagram
 
 @fig-erd menunjukkan rancangan basis data yang terdiri dari delapan tabel. Relasi utama adalah kategori–judul–eksemplar–peminjaman, dengan peminjaman juga terhubung ke anggota (peminjam) dan staf (petugas yang melayani dan menerima). Tabel staf juga direlasikan dengan log_audit, kebijakan, dan anggota (staf yang memblokir).
 
 #figure(
-  image("../02_DATABASE/ERD.png", width: 100%),
+  pas(diagram-erd),
   caption: [Entity relationship diagram],
 ) <fig-erd>
 
@@ -603,13 +614,3 @@ cd 01_SOURCE_CODE/aplikasi-web
 composer run setup
 php artisan serve
 ```
-
-*C. Pembagian tugas anggota*
-
-#perlu[Isi kontribusi setiap anggota kelompok.]
-
-#table(
-  columns: (auto, 1fr),
-  table.header([*Nama*], [*Kontribusi*]),
-  ..anggota.map(((n, r)) => (n, [[ISI KONTRIBUSI]])).flatten(),
-)
