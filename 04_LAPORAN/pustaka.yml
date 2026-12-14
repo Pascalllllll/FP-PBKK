@@ -1,0 +1,43 @@
+laravel:
+  type: Web
+  title: Laravel Documentation (13.x)
+  author: Laravel
+  url: https://laravel.com/docs
+  date: 2026-12-13
+
+tailwind:
+  type: Web
+  title: Tailwind CSS Documentation
+  author: Tailwind Labs
+  url: https://tailwindcss.com/docs
+  date: 2026-12-13
+
+vite:
+  type: Web
+  title: Vite Guide
+  author: VoidZero
+  url: https://vite.dev/guide/
+  date: 2026-12-13
+
+marcotte:
+  type: Book
+  title: Responsive Web Design
+  author: Marcotte, Ethan
+  date: 2011
+  publisher: A Book Apart
+
+fowler:
+  type: Book
+  title: "UML Distilled: A Brief Guide to the Standard Object Modeling Language"
+  author: Fowler, Martin
+  edition: 3
+  date: 2004
+  publisher: Addison-Wesley
+
+myers:
+  type: Book
+  title: The Art of Software Testing
+  author: ["Myers, Glenford J.", "Sandler, Corey", "Badgett, Tom"]
+  edition: 3
+  date: 2011
+  publisher: John Wiley & Sons
