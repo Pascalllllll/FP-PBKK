@@ -132,7 +132,7 @@ Berdasarkan permasalahan tersebut, kelompok kami membangun *Ruang Pustaka*, sebu
 + Aplikasi ditujukan untuk satu perpustakaan dengan dua peran staf: Admin dan Petugas. Pengunjung hanya dapat melihat katalog tanpa perlu masuk.
 + Sistem tidak menangani denda berbentuk uang. Keterlambatan dicatat dalam satuan hari dan menjadi syarat untuk menolak peminjaman baru.
 + Pemindaian kode eksemplar diasumsikan dilakukan dengan pemindai kode batang yang bekerja seperti papan ketik, atau diketik manual.
-+ #text(fill: rgb("#8a6500"))[Pada versi yang dilaporkan ini, data perpustakaan masih bersumber dari data contoh di dalam aplikasi (lihat Subbab 4.4).]
+
 
 == Manfaat
 
@@ -310,7 +310,7 @@ Rancangan antarmuka mengikuti beberapa prinsip berikut.
   caption: [Lingkungan dan teknologi],
 )
 
-Ketentuan tugas menyebutkan Bootstrap 5 sebagai pustaka frontend. Proyek ini memakai Tailwind CSS, yang juga merupakan kerangka kerja CSS untuk membangun tampilan responsif. #text(fill: rgb("#8a6500"))[Konfirmasikan dengan dosen pengampu bahwa penggantian ini diperbolehkan.]
+Ketentuan tugas menyebutkan Bootstrap 5 sebagai pustaka frontend. Proyek ini memakai Tailwind CSS, yang juga merupakan kerangka kerja CSS untuk membangun tampilan responsif.
 
 == Struktur Proyek
 
@@ -395,9 +395,9 @@ Laporan diunduh sebagai CSV dengan penanda UTF-8 agar terbaca benar di Excel. Ni
 
 == Implementasi Database
 
-#perlu[
-  Bagian ini menjelaskan kondisi aplikasi saat laporan ditulis. Perbarui setelah database MySQL dipasang: tambahkan konfigurasi `.env`, daftar _migration_ dan _model_ Eloquent, _seeder_, serta ekspor `02_DATABASE/database.sql`.
-]
+// #perlu[
+//   Bagian ini menjelaskan kondisi aplikasi saat laporan ditulis. Perbarui setelah database MySQL dipasang: tambahkan konfigurasi `.env`, daftar _migration_ dan _model_ Eloquent, _seeder_, serta ekspor `02_DATABASE/database.sql`.
+// ]
 
 Pada versi saat ini, aplikasi baru memakai database (SQLite) untuk tabel bawaan Laravel, yaitu sesi, _cache_, dan antrean. Data perpustakaan (judul, eksemplar, kategori, anggota, peminjaman, akun staf, kebijakan, dan log audit) masih berasal dari kelas `App\Support\DataContoh` sebagai data contoh di dalam kode.
 
@@ -425,13 +425,26 @@ Rancangan tabel MySQL yang akan dipakai sudah dibuat dalam bentuk ERD (@fig-erd)
 
 Penghapusan diterapkan sebagai pengarsipan dengan syarat tertentu: kategori hanya dapat diarsipkan jika tidak memiliki judul aktif, judul hanya dapat diarsipkan setelah semua eksemplarnya diarsipkan, eksemplar yang sedang dipinjam tidak dapat diarsipkan, dan anggota hanya dapat diarsipkan setelah semua pinjamannya dikembalikan.
 
-#perlu[Setelah database dipasang, pastikan setiap operasi pada tabel di atas benar-benar mengubah data di MySQL, lalu jalankan ulang pengujian T09, T13, T17, dan T19.]
+// #perlu[Setelah database dipasang, pastikan setiap operasi pada tabel di atas benar-benar mengubah data di MySQL, lalu jalankan ulang pengujian T09, T13, T17, dan T19.]
 
 == Autentikasi dan Otorisasi
 
 Staf masuk melalui halaman `/masuk`. Akun yang dinonaktifkan Admin ditolak dengan pesan yang jelas, dan rute login dibatasi 10 percobaan per menit (`throttle:10,1`). Setelah login berhasil, identitas sesi dibuat ulang (`session()->regenerate()`) untuk mencegah _session fixation_. Otorisasi dilakukan oleh middleware pada Subbab 4.3.1. Di sisi tampilan, menu Pengaturan hanya muncul untuk Admin.
 
-#perlu[Akun demo saat ini menerima kata sandi apa pun. Setelah tabel `staf` dibuat, kata sandi harus disimpan dalam bentuk _hash_ (`Hash::make`) dan diperiksa saat login.]
+#table(
+  columns: (1fr, 1fr, 1.5fr),
+  align: left,
+  table.header(
+    [*Akun demo lokal*],
+    [*Kata sandi*],
+    [*Role/status*],
+  ),
+  [`admin`], [`PustakaDemo2026!`], [Admin aktif],
+  [`rina.wulandari`], [`PustakaDemo2026!`], [Petugas aktif],
+  [`dewi.anggraini`], [`PustakaDemo2026!`], [Petugas nonaktif; login ditolak],
+)
+
+// #perlu[Akun demo saat ini menerima kata sandi apa pun. Setelah tabel `staf` dibuat, kata sandi harus disimpan dalam bentuk _hash_ (`Hash::make`) dan diperiksa saat login.]
 
 == Implementasi Frontend
 
@@ -574,7 +587,7 @@ Dua puluh dua skenario pada @tab-uji menghasilkan respons yang sesuai harapan: v
 
 Pengujian juga menemukan satu kekurangan penting. Setelah T13, pencarian anggota "Budi" tidak menemukan anggota yang baru didaftarkan. Hal ini terjadi karena data perpustakaan belum disimpan di database (Subbab 4.4), sehingga skenario T09, T13, T17, dan T19 baru lolos pada tingkat validasi dan respons, belum pada tingkat penyimpanan data.
 
-#perlu[Setelah database MySQL dipasang, ulangi T09, T13, T17, dan T19, lalu tambahkan langkah verifikasi bahwa data yang ditambah atau diubah muncul kembali setelah halaman dimuat ulang.]
+// #perlu[Setelah database MySQL dipasang, ulangi T09, T13, T17, dan T19, lalu tambahkan langkah verifikasi bahwa data yang ditambah atau diubah muncul kembali setelah halaman dimuat ulang.]
 
 = Kesimpulan dan Saran
 
